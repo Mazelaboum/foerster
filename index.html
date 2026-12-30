@@ -201,7 +201,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
 .wterm{font:400 clamp(40px,11vw,100px)/1.05 Rye,serif;color:var(--foam);text-align:center;overflow-wrap:normal;word-break:normal;hyphens:auto}.wterm.long{font-size:clamp(28px,7.5vw,64px)}
 .wbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}.wbtns button{min-height:90px;font-size:24px}.wok{background:var(--green)!important;color:#fff!important}
 .hubtop{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;max-width:1320px}.cdwrap{display:flex;align-items:baseline;gap:10px}.cdl{font-size:14px;color:var(--dim)}.cdown{font:400 clamp(34px,6.5vh,56px)/1 Rye,serif;color:var(--foam);font-variant-numeric:tabular-nums;letter-spacing:.02em}.cdown.late{color:#e2445c}.hubh{font:400 clamp(24px,4vh,34px)/1 Rye,serif;color:var(--beer)}.hub{gap:8px}.hub .htile{padding:8px 10px;gap:2px}.hub .htile h3{font-size:clamp(15px,2.2vh,20px)}.hub .tmini,.hub .meta{font-size:12px}.hub .tmini li:nth-child(3){display:none}@media (orientation:landscape) and (min-width:900px){.hub .total{grid-row:1/span 4}}.hub .htile button{min-height:34px}
-.applink.small{font-size:14px;opacity:.8}.linkbox .qr{flex:none}.linkbox .qr img,.linkbox .qr canvas{display:block;border-radius:10px;border:6px solid #fff3d6}.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:70;background:var(--foam);color:#2a1406;padding:12px 20px;border-radius:999px;font-weight:700;z-index:70}
+.applink.small{font-size:14px;opacity:.8}.linkbox .qr{flex:none}.qrbox{margin-top:10px}.qrbox .qr img,.qrbox .qr canvas{width:120px!important;height:120px!important}.linkbox .qr img,.linkbox .qr canvas{display:block;border-radius:10px;border:6px solid #fff3d6}.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:70;background:var(--foam);color:#2a1406;padding:12px 20px;border-radius:999px;font-weight:700;z-index:70}
 </style>
 <style>
 .croc{width:min(760px,96vw);height:auto;touch-action:manipulation}
@@ -903,7 +903,7 @@ const chips=(s,mode)=>`<div class="chips">${FIG.map((f,i)=>{let c='chip';if(mode
 
 function masterBody(s){
  switch(s.phase){
-  case'start':return`<svg class="hero" viewBox="0 0 460 230" aria-hidden="true">${heroSVG()}</svg><div class="big gold">Der Förster 2027</div><p class="lead">Alles bereit? Stellt den Ton laut. Sobald du tippst, meldet sich der Förster.</p>${B('begin','Spiel beginnen','','huge')}`;
+  case'start':return`<svg class="hero" viewBox="0 0 460 230" aria-hidden="true">${heroSVG()}</svg><div class="big gold">Der Förster 2027</div><p class="lead">Alles bereit? Stellt den Ton laut. Sobald du tippst, meldet sich der Förster.</p>${B('begin','Spiel beginnen','','huge')}${qrBox(appUrl(s),'Zum Mitspielen QR-Code scannen und mit dem eigenen Code einloggen.')}`;
   case'call':{const L=s.logged||{},n=FIG.filter(f=>L[f.id]).length;
    return`<div class="call">${CALL}</div>
    <div class="linkbox">${hasUrl(s)?`<div class="qr" data-qr="${esc(appUrl(s))}"></div>`:''}<div><div class="note">${hasUrl(s)?'QR-Code mit der Handykamera scannen und mit dem Code auf eurer Karte einloggen.':'Auf dem Handy öffnen und mit dem Code auf eurer Karte einloggen:'}</div><div class="applink${hasUrl(s)?' small':''}">${esc(appUrl(s).replace(/^https?:\/\//,''))}</div>${hasUrl(s)?'':'<div class="note">Platzhalter: Der richtige Link wird bei der Veröffentlichung eingetragen.</div>'}</div></div>
@@ -932,7 +932,7 @@ function masterBody(s){
 const okpw=(a,b)=>String(a||'').trim().normalize('NFC').toLowerCase()===String(b||DEFPW).trim().normalize('NFC').toLowerCase();
 function loginView(c){
  const inp='class="codein" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:600 22px Inter;letter-spacing:.04em;max-width:100%"';
- return`<div class="view"><div class="bar"><b>Der Förster 2027</b><small>Login</small></div><div class="stage"><svg class="hero" viewBox="0 0 460 230" aria-hidden="true">${heroSVG()}</svg><div class="big gold">Einloggen</div>
+ return`<div class="view"><div class="bar"><b>Der Förster 2027</b><small>Login</small></div><div class="stage"><svg class="hero" viewBox="0 0 460 230" aria-hidden="true">${heroSVG()}</svg><div class="big gold">Einloggen</div>${qrBox(APP_URL,'App auf dem Handy öffnen: QR-Code scannen.')}
  <div class="logins">
   <form data-f="plogin" class="login"><h3>Spieler</h3><p class="note">Mit dem Code aus WhatsApp auf dem Handy.</p><input id="pin" ${inp} inputmode="numeric" maxlength="4" placeholder="Code" aria-label="Spielercode">${c.badP?'<div class="note">Dieser Code passt nicht.</div>':''}<button>Als Spieler einloggen</button></form>
   <form data-f="mlogin" class="login"><h3>Master-iPad</h3><p class="note">Für das iPad auf dem Tisch.</p><input id="mpwin" ${inp} type="password" placeholder="Passwort" aria-label="Master-Passwort">${c.badM?'<div class="note">Das Passwort stimmt nicht.</div>':''}<button class="wine">Als Master einloggen</button></form>
@@ -947,8 +947,10 @@ function masterView(s,c){
  <div class="nav">${B('prev','Zurück',null,'ghost')}<span class="lbl">${i+1}/${PH.length} · ${PHN[s.phase]}${speech(s)[1]?' '+B('replay','Nochmals vorlesen',null,'ghost mini'):''}</span>${B('next','Weiter')}</div></div>`;
 }
 const LINK_PLACEHOLDER='https://LINK-FOLGT.github.io/foerster';
-const appUrl=s=>(s&&s.applink)||(/github\.io$/.test(location.hostname)?location.origin+location.pathname:LINK_PLACEHOLDER);
-const hasUrl=s=>appUrl(s)!==LINK_PLACEHOLDER;
+const APP_URL='https://mazelaboum.github.io/foerster/';
+const appUrl=s=>(s&&s.applink)||(/github\.io$|netlify\.app$/.test(location.hostname)?location.origin+location.pathname:APP_URL);
+const hasUrl=s=>true;
+const qrBox=(u,note)=>`<div class="linkbox qrbox"><div class="qr" data-qr="${esc(u)}"></div><div><div class="note">${note}</div><div class="applink small">${esc(u.replace(/^https?:\/\//,''))}</div></div></div>`;
 const waLink=(f,s)=>'https://wa.me/?text='+encodeURIComponent(`Hier spricht der Förster. ${f.n}, dein Code lautet ${s.codes[f.id]}. Öffne die App und logg dich mit dem Code ein: ${appUrl(s)}`);
 function proxyView(s,c){const t=c.proxyC,v=(s.votes||{})[t]||{};
  return`<div class="overlay"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Stimmen für ${tm(t).n}</h2>${B('proxyclose','Fertig',null,'ghost')}</div><p class="note">Für alle ohne Handy: Sterne antippen.</p>
@@ -960,8 +962,8 @@ function settingsView(s,c){
  <div><h3 style="font:700 17px Inter">Mitspieler heute</h3><p class="note">Wer nicht kommt, wird hier deaktiviert. Alle Spiele, Teams und Ranglisten richten sich dann nach den Aktiven. Mindestens vier, für die vier Gänge. ${FIG.length} von ${ALLFIG.length} aktiv.</p><div class="grid">${ALLFIG.map(f=>{const on=!(s.off||{})[f.id];return B('toggleoff',(on?'✓ ':'✕ ')+f.n,f.id,on?'':'ghost')}).join('')}</div><p class="note">Teamgrössen bei ${FIG.length}: ${TEAMS.map(t=>t.n+' '+t.size).join(', ')}.</p></div>
  <div><h3 style="font:700 17px Inter">Sicht eines Spielers testen</h3><p class="note">Zeigt das Handy der Figur so, wie es gerade aussieht. Sterne und alle Spiel-Eingaben kannst du dort auch im Namen der Figur machen.</p><div class="grid">${FIG.map(f=>B('peek',f.n,f.id,'ghost')).join('')}</div></div>
  <div><h3 style="font:700 17px Inter">Zugangscodes</h3><p class="note">Nur hier sichtbar. Mit dem Code sieht jeder auf dem Handy nur sein eigenes Team.</p><div class="clist">${FIG.map(f=>`<div class="crow"><span>${esc(f.n)}</span><strong>${esc(s.codes[f.id])}</strong><a class="wa" href="${waLink(f,s)}" target="_blank" rel="noopener">WhatsApp</a></div>`).join('')}</div><p class="note">Der Knopf öffnet WhatsApp mit fertigem Text, den Empfänger wählst du dort.</p></div>
- <div><h3 style="font:700 17px Inter">Link zur App</h3><p class="note">Erscheint beim Ruf und im WhatsApp-Text. Solange er leer ist, steht ein Platzhalter.</p>
- <form data-f="applink" style="display:flex;gap:8px;flex-wrap:wrap"><input id="applinkin" type="text" inputmode="url" autocapitalize="off" autocomplete="off" value="${esc(s.applink||'')}" placeholder="${LINK_PLACEHOLDER}" aria-label="Link zur App" style="flex:1;min-width:220px;font:16px Inter;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)"><button>Speichern</button></form></div>
+ <div><h3 style="font:700 17px Inter">Link zur App</h3>${qrBox(appUrl(s),'QR-Code zum Scannen für die Gäste.')}<p class="note">Erscheint beim Ruf, auf der Startseite und im WhatsApp-Text. Leer lassen = ${esc(APP_URL)}.</p>
+ <form data-f="applink" style="display:flex;gap:8px;flex-wrap:wrap"><input id="applinkin" type="text" inputmode="url" autocapitalize="off" autocomplete="off" value="${esc(s.applink||'')}" placeholder="${APP_URL}" aria-label="Link zur App" style="flex:1;min-width:220px;font:16px Inter;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)"><button>Speichern</button></form></div>
  <div><h3 style="font:700 17px Inter">Master-Login</h3><p class="note">Aktuelles Passwort für das Master-iPad:</p><div style="font:400 28px Rye,serif;color:var(--foam)">${esc(s.mpw||DEFPW)}</div>
  <form data-f="mpw" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="newpw" type="text" autocomplete="off" placeholder="Neues Passwort" aria-label="Neues Passwort" style="flex:1;min-width:180px;font:16px Inter;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)"><button>Ändern</button></form>
  <div style="margin-top:8px">${B('mlogout','Master abmelden',null,'ghost')}</div></div>
@@ -1183,7 +1185,7 @@ function mount(store,el){
    if(v&&okpw(v,s.mpw)){try{localStorage.setItem('foerster-mpw',v)}catch(e){}c.mem=v;c.badM=false}else c.badM=true;c.last='';return render(c)}
   if(f==='plogin'){const v=(el.querySelector('#pin')?.value||'').trim(),s=store.get();c.badM=false;
    if(Object.values(s.codes||{}).includes(v)){c.code=v;c.gen=s.gen||0;c.loginFor=null;c.badP=false;try{localStorage.setItem('foerster-code',v);localStorage.setItem('foerster-gen',String(c.gen))}catch(e){}}else c.badP=true;c.last='';return render(c)}
-  if(f==='applink'){let v=(el.querySelector('#applinkin')?.value||'').trim();if(v&&!/^https:\/\//.test(v))v='https://'+v.replace(/^http:\/\//,'');try{await store.set({...store.get(),applink:v})}catch(e){return toast('Speichern hat nicht geklappt')}c.last='';render(c);return toast(v?'Link gespeichert':'Platzhalter aktiv')}
+  if(f==='applink'){let v=(el.querySelector('#applinkin')?.value||'').trim();if(v&&!/^https:\/\//.test(v))v='https://'+v.replace(/^http:\/\//,'');try{await store.set({...store.get(),applink:v})}catch(e){return toast('Speichern hat nicht geklappt')}c.last='';render(c);return toast(v?'Link gespeichert':'Standard-Link aktiv')}
   if(f==='mpw'){const v=(el.querySelector('#newpw')?.value||'').trim();if(v.length<4)return toast('Mindestens 4 Zeichen');try{localStorage.setItem('foerster-mpw',v)}catch(e){}c.mem=v;try{await store.set({...store.get(),mpw:v})}catch(e){return toast('Speichern hat nicht geklappt')}c.last='';render(c);return toast('Passwort geändert')}
   const v=(el.querySelector('#codein')?.value||'').trim();c.code=v;try{localStorage.setItem('foerster-code',v)}catch(e){}c.last='';render(c)});
  store.on(()=>render(c));
