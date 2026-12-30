@@ -969,11 +969,11 @@ const REVTXT={intro:'Die Zeit ist um! Jetzt verkündet der Förster die Ranglist
 
 // ---------- Ansichten ----------
 const B=(a,label,v,cls='')=>`<button data-a="${a}"${v!=null?` data-v="${esc(v)}"`:''}${cls?` class="${cls}"`:''}>${esc(label)}</button>`;
-const chips=(s,mode)=>`<div class="chips">${FIG.map((f,i)=>{let c='chip';if(mode==='present'){if(s.present[f.id])c+=' on';if(i===s.pi)c+=' now'}else if(mode==='croc'){if(!s.alive.includes(f.id))c+=' out';else if(s.alive[s.turn]===f.id&&!s.snapped)c+=' now';else c+=' on'}return`<span class="${c}">${esc(f.n)}</span>`}).join('')}</div>`;
+const chips=(s,mode)=>`<div class="chips">${FIG.map((f,i)=>{let c='chip';if(mode==='present'){if(s.present[f.id]||(s.logged||{})[f.id])c+=' on';if(i===s.pi)c+=' now'}else if(mode==='croc'){if(!s.alive.includes(f.id))c+=' out';else if(s.alive[s.turn]===f.id&&!s.snapped)c+=' now';else c+=' on'}return`<span class="${c}">${esc(f.n)}</span>`}).join('')}</div>`;
 
 function masterBody(s){
  switch(s.phase){
-  case'start':return`<svg class="hero" viewBox="0 0 460 230" aria-hidden="true">${heroSVG()}</svg><div class="big gold">Der Förster 2027</div><p class="lead">Alles bereit? Stellt den Ton laut. Sobald du tippst, meldet sich der Förster.</p>${B('begin','Spiel beginnen','','huge')}${qrBox(appUrl(s),'Zum Mitspielen QR-Code scannen und mit dem eigenen Code einloggen.')}`;
+  case'start':return`<svg class="hero" viewBox="0 0 460 230" aria-hidden="true">${heroSVG()}</svg><div class="big gold">Der Förster 2027</div><p class="lead">Alles bereit? Stellt den Ton laut. Sobald du tippst, meldet sich der Förster.</p>${B('begin','Spiel beginnen','','huge')}${qrBox(appUrl(s),'Zum Mitspielen QR-Code scannen und mit dem eigenen Code einloggen.')}<div class="chips">${FIG.map(f=>`<span class="chip${(s.logged||{})[f.id]?' on':''}">${(s.logged||{})[f.id]?'✓ ':''}${esc(f.n)}</span>`).join('')}</div><p class="note">Grün = mit dem Code eingeloggt und anwesend.</p>`;
   case'call':{const L=s.logged||{},n=FIG.filter(f=>L[f.id]).length;
    return`<div class="call">${CALL}</div>
    <div class="linkbox">${hasUrl(s)?`<div class="qr" data-qr="${esc(appUrl(s))}"></div>`:''}<div><div class="note">${hasUrl(s)?'QR-Code mit der Handykamera scannen und mit dem Code auf eurer Karte einloggen.':'Auf dem Handy öffnen und mit dem Code auf eurer Karte einloggen:'}</div><div class="applink${hasUrl(s)?' small':''}">${esc(appUrl(s).replace(/^https?:\/\//,''))}</div>${hasUrl(s)?'':'<div class="note">Platzhalter: Der richtige Link wird bei der Veröffentlichung eingetragen.</div>'}</div></div>
@@ -981,7 +981,7 @@ function masterBody(s){
    <div class="figs">${FIG.map((f,i)=>`<button class="fig${L[f.id]?' on':''}" data-a="toggle" data-v="${f.id}" aria-pressed="${L[f.id]?'true':'false'}"><span class="frow">${ICONS[ALLFIG.indexOf(f)%ICONS.length]}<span class="fn">${esc(f.n)}</span></span><span class="fcode" aria-label="Code">${esc(s.codes[f.id])}</span><span class="tag">${L[f.id]?'ist da':'fehlt noch'}</span></button>`).join('')}</div>
    ${n<NP()?`<button class="huge" disabled>Weiter (${n}/${NP()})</button><p class="note callnote">Zum Testen geht es unten mit «Weiter» trotzdem.</p>`:B('next','Alle da: Weiter','','huge')}`}
   case'welcome':return`<div class="big gold">Der Förster spricht</div><div class="poem">${WTEXT.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
-  case'present':{const f=FIG[Math.min(s.pi,FIG.length-1)],ok=s.present[f.id];
+  case'present':{const f=FIG[Math.min(s.pi,FIG.length-1)],ok=s.present[f.id]||(s.logged||{})[f.id];
    return`<div class="lead">Der Förster stellt vor, ${s.pi+1} von ${NP()}</div><div class="big gold">${esc(f.n)}</div><div class="verse">${esc(f.v)}</div><div class="note">Alle erheben das Glas</div><div class="verse gold">${esc(f.h)} Prost!</div>
    ${ok?`<div class="big" style="color:var(--green)">Ist da!</div>`:B('here',`${f.n}: Ich bin da!`,f.id,'huge')}${chips(s,'present')}`}
   case'rules':return`<div class="big gold">Das Krokodil</div><div class="duo">${crocSVG({teeth:Array(NT).fill(0)})}<div class="poem small">${RTEXT.map(t=>`<div>${esc(t)}</div>`).join('')}</div></div>${B('next','Los geht’s','','huge')}`;
