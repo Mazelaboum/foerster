@@ -1089,8 +1089,10 @@ let mrec=null,mstream=null,recKey=null,recTimer=null;
 async function recStart(c,k){
  if(mrec)return;stopVoice();
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Aufnehmen geht in diesem Browser nicht');return}
- try{mstream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}
- catch(e){toast(e&&e.name==='NotFoundError'?'Kein Mikrofon gefunden':'Mikrofon nicht erlaubt. Bitte zulassen und nochmals tippen.');return}
+ let gerr=null;try{mstream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){gerr=e}
+ if(!mstream){try{mstream=await navigator.mediaDevices.getUserMedia({audio:true});gerr=null}catch(e){gerr=e}}
+ if(!mstream){const n=(gerr&&gerr.name)||'Fehler',inFrame=window.top!==window.self;
+  toast(n==='NotFoundError'?'Kein Mikrofon gefunden':n==='NotReadableError'?'Das Mikrofon wird gerade von einer anderen App benutzt. Diese schliessen und nochmals tippen.':inFrame?'Das Mikrofon ist hier gesperrt. Öffne die App direkt in Safari: '+APP_URL:'Mikrofon gesperrt. In Safari links in der Adresszeile auf «aA» (oder das Symbol) tippen → Website-Einstellungen → Mikrofon: Erlauben. Dann Seite neu laden. ('+n+')',9000);return}
  const opts=MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:40000}:MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/mp4')?{mimeType:'audio/mp4',audioBitsPerSecond:48000}:{};
  const chunks=[];mrec=new MediaRecorder(mstream,opts);recKey=k;
  mrec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
@@ -1113,7 +1115,7 @@ function recView(s,c){
 }
 
 // ---------- Steuerung ----------
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function toast(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);d.onclick=()=>d.remove();setTimeout(()=>d.remove(),ms||2200)}
 function render(c){
  const s=c.store.get();syncFig(s);
  if(c.role==='master'&&s.off&&s.logged){const back=Object.keys(s.off).filter(f=>s.off[f]&&s.logged[f]);if(back.length){const off={...s.off};back.forEach(f=>delete off[f]);c.store.set({...s,off}).catch(()=>{});toast(back.map(fn).join(', ')+' hat sich eingeloggt und ist wieder dabei');return}}
