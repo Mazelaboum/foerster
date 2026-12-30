@@ -595,7 +595,7 @@ const GAMES=[
  {id:'turm',n:'Bierdeckel-Turm',d:'Reihum einen Deckel auflegen. Wer den Turm umwirft, ist raus.'},
  {id:'maze',n:'Eichel-Jagd',d:'Turnier am iPad: Eicheln sammeln, vor vier Wildschweinen fliehen. Vorrunde für alle, Final der zwei Besten.'},
  {id:'finto',n:'Flunkerei',d:'Jeder tippt am Handy eine falsche, glaubwürdige Antwort. Wahrheit gefunden: 3 Punkte. Pro reingelegtem Mitspieler: 2 Punkte.'},
- {id:'quiz',n:'Förster-Quiz',d:'Vier Antworten am Handy. Richtig gibt 2 Punkte, der Schnellste 1 extra.'}];
+ {id:'quiz',n:'Förster-Quiz',d:'12 Fragen, vier Antworten am Handy. Richtig gibt 2 Punkte, der Schnellste 1 extra.'}];
 const gname=id=>(GAMES.find(g=>g.id===id)||{n:''}).n;
 const GINTRO={hub:'Hier ist die Zentrale, von hier geht es los: Bewerten, spielen, feiern, die Auswahl ist gross!',
  wwae:'Wer würde am ehesten, das fragt euch der Wald, stimmt ehrlich ab, die Wahrheit kommt bald!',
@@ -795,8 +795,8 @@ function gameBody(s){
    b=`<div class="lead">${fintoTxt(q[0])}</div><div class="qopts">${g.opts.map((o,i)=>{const who=FIG.filter(f=>pk[f.id]===i).map(f=>f.n.split(' ').slice(-1)[0]);return`<div class="qopt${o.by?'':' right'}"><b>${i+1}</b> ${esc(o.t)}<small>${o.by?'Erfunden von '+esc(o.by.map(fn).join(', ')):'Die Wahrheit!'}${who.length?' · gewählt von '+esc(who.join(', ')):' · niemand gewählt'}</small></div>`}).join('')}</div>${q[2]?`<p class="lead">${esc(q[2])}</p>`:''}<div class="row2">${B('fq','Nächste Frage','','huge')}${B('fnew','Eigene Frage',null,'ghost')}</div>`;break}
   case'quiz':{if(!g.k){b=`<p class="lead">${esc(GINTRO.quiz)}</p>${B('quizq','Erste Frage','','huge')}`;break}
    const q=QZ[g.qi],a=ansOf(s,g.k);
-   b=`<div class="lead">Frage ${(g.used||[]).length}</div><div class="big">${esc(q[0])}</div><div class="qopts">${q[1].map((o,i)=>`<div class="qopt${!g.open&&i===q[2]?' right':''}"><b>${'ABCD'[i]}</b> ${esc(o)}${!g.open?`<small>${esc(FIG.filter(f=>(a[f.id]||{}).i===i).map(f=>f.n.split(' ').slice(-1)[0]).join(', '))}</small>`:''}</div>`).join('')}</div>
-   ${g.open?`<div class="live">Geantwortet: <b>${Object.keys(a).length} von ${NP()}</b></div><p class="note">Ohne Handy: Einstellungen › Sicht eines Spielers testen.</p>${B('qreveal','Auflösen','','huge')}`:`<p class="lead">${g.first?`Am schnellsten richtig: <b class="gold">${esc(fn(g.first))}</b>`:'Niemand lag richtig.'}</p>${B('quizq','Nächste Frage','','huge')}`}`;break}
+   b=`<div class="lead">Frage ${(g.used||[]).length} von 12</div><div class="big">${esc(q[0])}</div><div class="qopts">${q[1].map((o,i)=>`<div class="qopt${!g.open&&i===q[2]?' right':''}"><b>${'ABCD'[i]}</b> ${esc(o)}${!g.open?`<small>${esc(FIG.filter(f=>(a[f.id]||{}).i===i).map(f=>f.n.split(' ').slice(-1)[0]).join(', '))}</small>`:''}</div>`).join('')}</div>
+   ${g.open?`<div class="live">Geantwortet: <b>${Object.keys(a).length} von ${NP()}</b></div><p class="note">Ohne Handy: Einstellungen › Sicht eines Spielers testen.</p>${B('qreveal','Auflösen','','huge')}`:`<p class="lead">${g.first?`Am schnellsten richtig: <b class="gold">${esc(fn(g.first))}</b>`:'Niemand lag richtig.'}</p>${((g.used||[]).length>=12?`<span class="lead">Quiz fertig: 12 Fragen gespielt.</span>${B('quizreset','Neues Quiz',null,'ghost')}`:B('quizq',`Nächste Frage (${(g.used||[]).length+1} von 12)`,'','huge'))}`}`;break}
   case'rad':{const n=RAD.length,who=FIG[(g.n||0)%FIG.length];
    const seg=RAD.map(([t,c],j)=>{const a0=(j*360/n-90-180/n)*Math.PI/180,a1=((j+1)*360/n-90-180/n)*Math.PI/180,am=(j*360/n-90)*Math.PI/180;return`<path d="M200 200 L${200+180*Math.cos(a0)} ${200+180*Math.sin(a0)} A180 180 0 0 1 ${200+180*Math.cos(a1)} ${200+180*Math.sin(a1)}Z" fill="${c}" stroke="#170c0a" stroke-width="2"/><text transform="translate(${200+120*Math.cos(am)} ${200+120*Math.sin(am)-6}) rotate(${j*360/n})" text-anchor="middle" class="segt">${wrapT(t).map((x,k)=>`<tspan x="0" dy="${k?17:0}">${esc(x)}</tspan>`).join('')}</text>`}).join('');
    b=`<div class="duo rad"><div class="wheelbox"><svg class="spinner" viewBox="0 0 400 420" aria-label="Glücksrad"><g ${g.k?`class="rot" style="--r:${1800-g.seg*360/n}deg"`:''} data-k="${esc(g.k||'')}">${seg}<circle cx="200" cy="200" r="22" fill="#f7eddc"/></g><path d="M200 34 l-16 -30 h32z" fill="#fff3d6" stroke="#170c0a" stroke-width="2"/></svg></div>
@@ -1195,7 +1195,8 @@ async function act(c,a,v,asFig){
   case'fshow':{if(!G||G.step!=='write')return;return setG({...G,step:'pick',opts:fintoOpts(s,G)})}
   case'fpick':{if(!me||!G||G.step!=='pick'||ansOf(s,G.k+'p')[me]!=null)return;const o=G.opts[+v];if(!o||(o.by&&o.by.includes(me)))return;return c.store.ans(G.k+'p',me,+v)}
   case'freveal':{if(!G||G.step!=='pick')return;const pk=ansOf(s,G.k+'p'),pm={};let fooled=0;Object.keys(pk).forEach(f=>{const o=G.opts[pk[f]];if(!o)return;if(!o.by)pm[f]=(pm[f]||0)+3;else{fooled++;o.by.forEach(a=>pm[a]=(pm[a]||0)+2)}});return put({...glog(addGP(s,'finto',pm),'finto','Zuletzt hereingelegt: '+fooled+' Mal'),g:{...G,step:'done'}})}
-  case'quizq':{const used=[...((G&&G.used)||[])];const qi=pick1(QZ,used);used.push(qi);return setG({id:'quiz',qi,used,k:'qz'+Date.now(),open:true})}
+  case'quizq':{const used=[...((G&&G.used)||[])];if(used.length>=12)return toast('Das Quiz mit 12 Fragen ist fertig.');const qi=pick1(QZ,used);used.push(qi);return setG({id:'quiz',qi,used,k:'qz'+Date.now(),open:true})}
+  case'quizreset':return setG({id:'quiz'});
   case'qans':{if(!me||!G||G.id!=='quiz'||!G.open||ansOf(s,G.k)[me])return;return c.store.ans(G.k,me,{i:+v,t:Date.now()})}
   case'qreveal':{if(!G||!G.open)return;const a=ansOf(s,G.k),q=QZ[G.qi],ok=Object.keys(a).filter(f=>a[f].i===q[2]).sort((x,y)=>a[x].t-a[y].t),pm={};ok.forEach((f,i)=>pm[f]=2+(i===0?1:0));return put({...glog(addGP(s,'quiz',pm),'quiz',ok.length?'Zuletzt am schnellsten: '+fn(ok[0]):'Zuletzt: niemand richtig'),g:{...G,open:false,first:ok[0]||null}})}
   case'proxy':c.proxyC=v;c.last='';return render(c);
