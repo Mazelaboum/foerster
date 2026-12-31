@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612311101">
+<head><meta name="app-version" content="202612311336">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -543,7 +543,7 @@ function dbStore(db){
 // ---------- Ton ----------
 let sound=false,tts=null,VOICE='rec';
 try{VOICE=localStorage.getItem('silvester-voice4')||'rec'}catch(e){}
-const AUDIO=new Set(["c_flexi", "c_gemuese", "c_maze", "c_ohan", "c_schawo", "c_smiddle", "c_sugar", "c_widdu", "call", "codes", "g_croc", "g_finto", "g_flasche", "g_flip", "g_hub", "g_maze", "g_mehr", "g_pong", "g_quiz", "g_rad", "g_rahm", "g_rekord", "g_schaetz", "g_slf", "g_tipp", "g_turm", "g_wer", "g_wwae", "nm_flexi", "nm_gemuese", "nm_maze", "nm_ohan", "nm_schawo", "nm_smiddle", "nm_sugar", "nm_widdu", "p0", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "probe", "rank_flexi", "rank_gemuese", "rank_maze", "rank_ohan", "rank_schawo", "rank_smiddle", "rank_sugar", "rank_widdu", "rev_first", "rev_intro", "rules", "sfx_laugh", "sfx_snap", "sfx_t0", "sfx_t1", "sfx_t2", "sfx_t3", "sfx_t4", "sfx_t5", "sfx_t6", "sfx_t7", "sfx_t8", "sfx_t9", "snap_flexi", "snap_gemuese", "snap_maze", "snap_ohan", "snap_schawo", "snap_smiddle", "snap_sugar", "snap_widdu", "star_apero", "star_dessert", "star_haupt", "star_vor", "w0", "wahl_flexi", "wahl_gemuese", "wahl_maze", "wahl_ohan", "wahl_schawo", "wahl_smiddle", "wahl_sugar", "wahl_widdu", "win_apero", "win_dessert", "win_haupt", "win_vor"]);
+const AUDIO={has:k=>!!(window.__SND||{})[k]};
 const SND=window.__SND||{};const src=k=>SND[k]||new URL('audio/'+k+'.mp3',location.href).href;
 const player=new Audio();player.preload='auto';
 const sfxA=new Audio(src('sfx_snap')),sfxB=new Audio(src('sfx_laugh'));sfxA.preload=sfxB.preload='auto';
@@ -1365,7 +1365,7 @@ function render(c){
  if(c.role==='master'&&s.vote&&s.vote.open){const T=tally(s,s.vote.c);if(T.need&&T.got>=T.need&&!c.closing){c.closing=true;const vc=s.vote.c;setTimeout(()=>{c.closing=false;const s2=c.store.get();if(s2.vote&&s2.vote.open&&s2.vote.c===vc)act(c,'closevote',vc)},1200)}}
  if(c.role==='master'&&s.phase==='spiele'&&s.g&&s.g.id==='finto'&&(s.g.step==='write'||s.g.step==='pick')){const kk=s.g.k+s.g.step,n=Object.keys(ansOf(s,s.g.k+(s.g.step==='write'?'w':'p'))).length;if(n>=FIG.length&&c.revealing!==kk){c.revealing=kk;setTimeout(()=>{const s2=c.store.get();if(s2.g&&s2.g.k+s2.g.step===kk)act(c,s2.g.step==='write'?'fshow':'freveal')},1200)}}
  if(c.role==='master'&&s.phase==='spiele'&&s.g&&s.g.open&&(s.g.id==='wwae'||s.g.id==='schaetz'||s.g.id==='quiz'||s.g.id==='mehr')){const n=Object.keys(ansOf(s,s.g.k)).length,need=FIG.length-(s.g.custom&&s.g.custom.by&&FIG.some(f=>f.id===s.g.custom.by)?1:0);if(n>=need&&c.revealing!==s.g.k){c.revealing=s.g.k;const kk=s.g.k;setTimeout(()=>{const s2=c.store.get();if(s2.g&&s2.g.k===kk&&s2.g.open)act(c,{wwae:'wwreveal',schaetz:'sreveal',quiz:'qreveal',mehr:'mreveal'}[s2.g.id])},1200)}}
- if(c.role==='master'&&!c.recmode&&!(recSrc&&window.__recPlaying)){const[k,t,ak]=speech(s);if(k!==c.spoken){c.spoken=k;
+ if(c.role==='master'&&!c.recmode){const[k,t,ak]=speech(s);if(k!==c.spoken){c.spoken=k;
   if(k.startsWith('snap')){if(sound){stopVoice();sfxK('sfx_snap',sfxA);setTimeout(()=>{if(c.spoken===k)sfxK('sfx_laugh',sfxB)},850);setTimeout(()=>{if(c.spoken===k&&t)say(t,ak)},3100)}}
   else if(t&&!(k.startsWith('hub')&&c.saidHub===k)){if(k.startsWith('hub'))c.saidHub=k;say(t,ak)}}}
 }
