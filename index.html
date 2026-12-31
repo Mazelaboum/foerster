@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612310958">
+<head><meta name="app-version" content="202612311000">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -417,9 +417,10 @@ function prev(s){
   default:return s;
  }
 }
+const CROCMIN=4;
 function press(s,i){
  if(s.phase!=='croc'||s.snapped||s.teeth[i])return s;
- const teeth=[...s.teeth];teeth[i]=1;
+ const teeth=[...s.teeth];if(i===s.bad&&s.teeth.filter(Boolean).length<CROCMIN){const fr=teeth.map((v,j)=>j).filter(j=>!teeth[j]&&j!==i);if(fr.length)s={...s,bad:fr[rnd(fr.length)]}}teeth[i]=1;
  if(i===s.bad)return{...s,teeth,snapped:true,lastOut:s.alive[s.turn]};
  return{...s,teeth,turn:(s.turn+1)%s.alive.length};
 }
@@ -687,7 +688,7 @@ const pick1=(arr,used)=>{const free=arr.map((_,i)=>i).filter(i=>!(used||[]).incl
 const glog=(s,id,t)=>({...s,glog:{...(s.glog||{}),[id]:t}});
 // Krokodil-Revanche
 const crocNew=()=>({id:'croc',k:'cr'+Date.now(),alive:shuffle(FIG.map(f=>f.id)),out:[],turn:0,teeth:Array(NT).fill(0),bad:rnd(NT),snapped:false,lastOut:null,round:1,done:false});
-function crocPress(g,i){if(g.done||g.snapped||g.teeth[i])return g;const teeth=[...g.teeth];teeth[i]=1;if(i===g.bad)return{...g,teeth,snapped:true,lastOut:g.alive[g.turn]};return{...g,teeth,turn:(g.turn+1)%g.alive.length}}
+function crocPress(g,i){if(g.done||g.snapped||g.teeth[i])return g;const teeth=[...g.teeth];if(i===g.bad&&g.teeth.filter(Boolean).length<CROCMIN){const fr=teeth.map((v,j)=>j).filter(j=>!teeth[j]&&j!==i);if(fr.length)g={...g,bad:fr[rnd(fr.length)]}}teeth[i]=1;if(i===g.bad)return{...g,teeth,snapped:true,lastOut:g.alive[g.turn]};return{...g,teeth,turn:(g.turn+1)%g.alive.length}}
 function crocAfter(g){const out=[...g.out,g.lastOut],idx=g.alive.indexOf(g.lastOut),alive=g.alive.filter(x=>x!==g.lastOut);if(alive.length===1)return{...g,out:[...out,alive[0]],alive:[],snapped:false,done:true};return{...g,out,alive,turn:idx%alive.length,teeth:Array(NT).fill(0),bad:rnd(NT),snapped:false,round:g.round+1}}
 // Schätzfrage
 const sqOf=g=>g.custom||SQ[g.qi]||{q:'',a:0,u:''};
