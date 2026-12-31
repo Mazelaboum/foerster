@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612311021">
+<head><meta name="app-version" content="202612311025">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -361,7 +361,7 @@ const RTEXT=["Das Krokodil hat zwölf Zähne im Maul,", "doch einer davon, der i
 const RULES=RTEXT.join(' ');
 const RH={c:n=>`Zum Krokodil, ${n}, tritt heran, du bist der Erste, fang an!`,snap:n=>`Schnapp! Das Maul ging zu. ${n}, raus bist du!`,rank:n=>`Der Sieger steht fest, das Spiel ist vorbei. ${n}, du wählst zuerst, die Wahl ist frei!`,wahl:n=>`${n}, jetzt ist deine Wahl: Welcher Gang wird dein Mahl?`,codes:'Die Teams stehen fest, nun ist es so weit: Ab an die Töpfe, die Küche ist bereit!'};
 const NT=12;
-const MODE='foerster',SHOW_ESSEN=true,ENDH=1,OTHER={href:'silvester.html',label:'🎆 Zum Silvester-Spiel wechseln (4 Spieler)'};
+const MODE='foerster',SHOW_ESSEN=true,ENDH=1,OTHER={href:'silvester.html',label:'🎆 Zum Silvester-Spiel wechseln (4 Spieler)',codes:/^31\d\d$/};
 
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1502,7 +1502,7 @@ function mount(store,el){
   if(f==='mlogin'){const v=(el.querySelector('#mpwin')?.value||'').trim(),s=store.get();c.badP=false;
    if(v&&okpw(v,s.mpw)){try{localStorage.setItem('foerster-mpw',v)}catch(e){}c.mem=v;c.badM=false}else c.badM=true;c.last='';return render(c)}
   if(f==='plogin'){const v=(el.querySelector('#pin')?.value||'').trim(),s=store.get();c.badM=false;
-   if(Object.values(s.codes||{}).includes(v)){c.code=v;c.gen=s.gen||0;c.loginFor=null;c.badP=false;try{localStorage.setItem('foerster-code',v);localStorage.setItem('foerster-gen',String(c.gen))}catch(e){}}else c.badP=true;c.last='';return render(c)}
+   if(Object.values(s.codes||{}).includes(v)){c.code=v;c.gen=s.gen||0;c.loginFor=null;c.badP=false;try{localStorage.setItem('foerster-code',v);localStorage.setItem('foerster-gen',String(c.gen))}catch(e){}}else{if(OTHER.codes&&OTHER.codes.test(v)){location.href=OTHER.href;return}c.badP=true}c.last='';return render(c)}
   if(f==='applink'){let v=(el.querySelector('#applinkin')?.value||'').trim();if(v&&!/^https:\/\//.test(v))v='https://'+v.replace(/^http:\/\//,'');try{await store.set({...store.get(),applink:v})}catch(e){return toast('Speichern hat nicht geklappt')}c.last='';render(c);return toast(v?'Link gespeichert':'Standard-Link aktiv')}
   if(f==='mpw'){const v=(el.querySelector('#newpw')?.value||'').trim();if(v.length<4)return toast('Mindestens 4 Zeichen');try{localStorage.setItem('foerster-mpw',v)}catch(e){}c.mem=v;try{await store.set({...store.get(),mpw:v})}catch(e){return toast('Speichern hat nicht geklappt')}c.last='';render(c);return toast('Passwort geändert')}
   const v=(el.querySelector('#codein')?.value||'').trim();c.code=v;try{localStorage.setItem('foerster-code',v)}catch(e){}c.last='';render(c)});
