@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612310113">
+<head><meta name="app-version" content="202612310133">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1149,23 +1149,23 @@ async function recStart(c,k){
  if(!mstream){const n=(gerr&&gerr.name)||'Fehler',inFrame=window.top!==window.self;setSess('playback');if(n==='InvalidStateError'){toast('Das iPad gibt das Mikrofon gerade nicht frei. Förster-App ganz schliessen (hochwischen), neu öffnen und als Erstes hier auf Aufnehmen tippen. (InvalidStateError)',9000);return}
   toast(n==='NotFoundError'?'Kein Mikrofon gefunden':n==='NotReadableError'?'Das Mikrofon wird gerade von einer anderen App benutzt. Diese schliessen und nochmals tippen.':inFrame?'Das Mikrofon ist hier gesperrt. Öffne die App direkt in Safari: '+APP_URL:'Mikrofon gesperrt. In Safari links in der Adresszeile auf «aA» (oder das Symbol) tippen → Website-Einstellungen → Mikrofon: Erlauben. Dann Seite neu laden. ('+n+')',9000);return}
  const opts=MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:40000}:MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/mp4')?{mimeType:'audio/mp4',audioBitsPerSecond:48000}:{};
- const chunks=[];mrec=new MediaRecorder(mstream,opts);recKey=k;
+ const chunks=[];mrec=new MediaRecorder(mstream,opts);recKey=k;window.__recReady=false;window.__recStopping=false;mrec.onstart=()=>{setTimeout(()=>{window.__recReady=true;c.last='';render(c)},300)};
  mrec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
  mrec.onstop=async()=>{try{mstream.getTracks().forEach(t=>t.stop())}catch(e){}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const blob=new Blob(chunks,{type:mrec.mimeType||'audio/mp4'});const key=recKey;mrec=null;mstream=null;recKey=null;clearTimeout(recTimer);c.last='';render(c);
   if(blob.size<800)return toast('Aufnahme war zu kurz');
   const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.readAsDataURL(blob)});
   if(b64.length>950000)return toast('Zu lang, bitte kürzer sprechen');
   try{await c.store.setRec(key,{k:key,mime:blob.type,b64,at:Date.now()});toast('Gespeichert');sound=true;try{if(actx&&actx.state!=='running')await actx.resume()}catch(e){}setTimeout(()=>playRec(key,''),600)}catch(e){console.warn(e);toast('Speichern hat nicht geklappt')}};
- mrec.start();recTimer=setTimeout(()=>{try{mrec&&mrec.stop()}catch(e){}},90000);c.last='';render(c);
+ try{mrec.start(250)}catch(e){mrec.start()}recTimer=setTimeout(()=>{try{mrec&&mrec.stop()}catch(e){}},90000);c.last='';render(c);
 }
-function recStop(){try{mrec&&mrec.state!=='inactive'&&mrec.stop()}catch(e){}}
+function recStop(){if(!mrec||mrec.state==='inactive'||window.__recStopping)return;window.__recStopping=true;const m=mrec;setTimeout(()=>{try{m.state!=='inactive'&&m.requestData()}catch(e){}try{m.state!=='inactive'&&m.stop()}catch(e){}},800)}
 function recView(s,c){
  const L=recList(),all=L.flatMap(g=>g[1]),done=all.filter(([k])=>RECS[k]).length;
  return`<div class="overlay"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Aufnahme-Modus</h2>${B('recback','Zurück',null,'ghost')}</div>
  <div class="rbtns">${B('recexport','Alle Aufnahmen exportieren',null,'ghost')}<label class="filebtn">Aufnahmen importieren<input type="file" id="recimport" accept=".json,application/json" hidden></label></div>
  <p class="note">Exportieren lädt die Datei «aufnahmen.json» herunter. Legst du sie im GitHub-Ordner neben index.html, sind die Aufnahmen fest eingebaut und klingen auf jedem Gerät.</p>
  <p class="note">${done} von ${all.length} Texten aufgenommen. Sprich ruhig und langsam, etwa 20 cm vom iPad. «Anhören» spielt die Aufnahme verfremdet ab, so wie am Abend. Was fehlt, spricht die Computerstimme.</p>
- ${L.map(([g,items])=>`<h3 style="font:700 17px Inter;margin:8px 0 0">${esc(g)}</h3>${items.map(([k,t])=>{const live=recKey===k,has=!!RECS[k];return`<div class="recrow${live?' live':''}"><div class="rtext">${esc(t)}</div><div class="rbtns">${live?B('recstop','Stopp',k,'wine'):B('recstart',has?'Neu aufnehmen':'Aufnehmen',k,has?'ghost':'')}${has&&!live?B('recplay','Anhören',k,'ghost')+(OWN[k]?B('recdel','Löschen',k,'ghost'):''):''}<span class="rstat">${live?'Aufnahme läuft …':OWN[k]?'aufgenommen':BASE[k]?'eingebaut':'fehlt'}</span></div></div>`}).join('')}`).join('')}
+ ${L.map(([g,items])=>`<h3 style="font:700 17px Inter;margin:8px 0 0">${esc(g)}</h3>${items.map(([k,t])=>{const live=recKey===k,has=!!RECS[k];return`<div class="recrow${live?' live':''}"><div class="rtext">${esc(t)}</div><div class="rbtns">${live?(window.__recStopping?'<span class="note">Speichert …</span>':window.__recReady?B('recstop','Stopp',k,'wine')+'<span class="note" style="color:#f3b33d">● Jetzt sprechen</span>':'<span class="note">Mikrofon startet, noch nicht sprechen …</span>'):B('recstart',has?'Neu aufnehmen':'Aufnehmen',k,has?'ghost':'')}${has&&!live?B('recplay','Anhören',k,'ghost')+(OWN[k]?B('recdel','Löschen',k,'ghost'):''):''}<span class="rstat">${live?'Aufnahme läuft …':OWN[k]?'aufgenommen':BASE[k]?'eingebaut':'fehlt'}</span></div></div>`}).join('')}`).join('')}
  </div></div>`;
 }
 
@@ -1204,7 +1204,7 @@ async function act(c,a,v,asFig){
   case'recmode':c.recmode=true;c.last='';return render(c);
   case'recback':recStop();c.recmode=false;c.last='';return render(c);
   case'recstart':ensureCtx();return recStart(c,v);
-  case'recstop':return recStop();
+  case'recstop':recStop();c.last='';return render(c);
   case'recplay':ensureCtx();sound=true;return playRec(v,'');
   case'recexport':{const n=Object.keys(RECS).length;if(!n)return toast('Noch keine Aufnahmen');try{const blob=new Blob([JSON.stringify({app:'Der Förster 2027',at:Date.now(),recs:RECS})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aufnahmen.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(n+' Aufnahmen exportiert')}catch(e){toast('Export geht hier nicht, aber in der veröffentlichten App')}return}
   case'recdel':try{await c.store.delRec(v);toast('Aufnahme gelöscht')}catch(e){toast('Löschen hat nicht geklappt')}return;
