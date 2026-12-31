@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612310149">
+<head><meta name="app-version" content="202612311000">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -109,9 +109,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
  .fig .fn{font-size:clamp(13px,2.2vh,18px)}
  .fig .fcode{font-size:clamp(20px,4vh,42px)}
  .fig .tag{font-size:clamp(11px,1.7vh,14px)}
- .croc{max-height:46vh;width:auto;max-width:100%}
+ .view .stage>.croc{flex:1 1 0;min-height:0;width:100%;margin-inline:0;height:auto}
  .duo{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
- .duo .croc{max-height:52vh}
+ .duo .croc{width:100%;max-height:64vh}
  .rank{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
  .rank li{padding:clamp(8px,1.8vh,18px) 18px;font-size:clamp(15px,2.7vh,26px)}
  .rank li b{font-size:clamp(22px,4.2vh,40px)}
@@ -172,7 +172,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
 .th{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
 .ghead .wbadge{justify-self:end}.th h3{min-width:0}.wbadge{flex:none;display:inline-block;font:700 12px Inter;color:#2a1406;background:var(--beer);border-radius:999px;padding:2px 8px;white-space:nowrap}.wbadge.off{background:#5a3a2c;color:var(--dim)}
 .tmini{list-style:none;margin:0;padding:0;font-size:13.5px;display:grid;gap:1px}.tmini b{color:var(--beer)}.tmini em{font-style:normal;color:var(--dim)}
-.htile.essen{background:linear-gradient(160deg,#3c2414,var(--panel))}
+.hub .htile.gang{background:linear-gradient(160deg,#7a2036,#3a141c);border:2px solid var(--beer)}.hub .htile.gang h3{color:var(--foam)}.hub .htile.gang .meta{color:#ecd3c4}.hub .htile.gang .gbadge{background:var(--foam);color:#7a2036}.hub .htile.gang.gdone{background:linear-gradient(160deg,#3f1822,#24130f)}.gst{display:flex;align-items:center;gap:6px;font-weight:700}.gst .stars{font-size:17px}.gst b{font-size:15px}.tiles.solo{max-width:900px}.hub .htile.gang .wbadge,.hub .htile.gang .dur{font-size:11px;letter-spacing:-.01em}.hub .htile.gang .wbadge{padding:2px 6px}.hub .htile.gang .tb{gap:3px}.dur{font:600 12px Inter;color:var(--foam);white-space:nowrap}.hub .th .tb{order:-1;display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
 .total .mini-rank.pk li{font-size:13.5px}
 @media (orientation:landscape) and (min-width:900px){.hub{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.2fr)}.hub .total{grid-column:5;grid-row:1/span 2}}
 @media (orientation:portrait){.hub .total{grid-column:1/-1}}
@@ -193,7 +193,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
 .mztag{font-size:13px;color:#2a1406;background:var(--beer);border-radius:999px;padding:3px 10px;font-weight:700}
 .duo.mt{grid-template-columns:1fr 1fr;align-items:center}.flipgrid.one{grid-template-columns:1fr;max-width:420px}.flipgrid.one .crow{padding:6px 12px}.flipgrid .crow.now{border-color:var(--beer)}.flipgrid.sm{font-size:13px}
 .hub .th{flex-direction:column;gap:3px}.hub .th .wbadge{order:-1}.blank{display:inline-block;border-bottom:3px solid var(--beer);min-width:3em;color:transparent}
-@media (orientation:landscape) and (min-width:900px){.hub{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.15fr)}.hub .total{grid-column:6;grid-row:1/span 3}}
+@media (orientation:landscape) and (min-width:900px){.hub{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .timer{font:400 clamp(48px,10vh,96px)/1 Rye,serif;color:var(--beer)}.timer[data-ph=run]{color:var(--foam)}.timer[data-ph=end]{color:#e2445c}
 .rcount{font:400 96px/1 Rye,serif;color:var(--foam)}.rplus{min-height:120px;width:100%;font-size:28px}
 .bars.race{max-width:900px}.bars.race .barrow i{background:linear-gradient(90deg,var(--beer),#ffd27a);transition:width .3s}
@@ -208,9 +208,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
 .rev2.confetti::after{content:'';position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#f2b33d 2px,transparent 3px),radial-gradient(#8e2238 2px,transparent 3px),radial-gradient(#4f8a32 2px,transparent 3px);background-size:60px 60px,80px 80px,100px 100px;animation:fall 3s linear infinite}@keyframes fall{from{background-position:0 -100px,20px -200px,40px -300px}to{background-position:0 100vh,20px 100vh,40px 100vh}}
 .total.secret .crown{letter-spacing:.06em}
 .conn{font:700 11px Inter;padding:3px 8px;border-radius:999px;margin-left:auto;margin-right:8px}.conn.ok{background:#23401a;color:#b9e39a}.conn.bad{background:#5a1a24;color:#ffb3bd}.menubtn{position:fixed;right:14px;bottom:14px;z-index:30;min-height:48px;padding:10px 18px;border-radius:999px;box-shadow:0 6px 18px #000a;font-size:15px}.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:70;background:var(--foam);color:#2a1406;padding:12px 20px;border-radius:999px;font-weight:700;z-index:70}
+@media (orientation:landscape) and (min-width:900px){.tiles.solo{grid-template-columns:1fr 1fr;grid-template-areas:"a w"}.tiles.solo>.wintile:nth-child(n){grid-area:w}}
 </style>
 <style>
-.croc{width:min(760px,96vw);height:auto;touch-action:manipulation}
+.croc{width:100%;max-width:1400px;height:auto;overflow:visible;touch-action:manipulation}.stage>.croc{width:100vw;margin-inline:calc(-1*clamp(16px,4vw,48px))}
+.endw{display:grid;gap:12px;justify-items:center}.endw label{display:grid;gap:4px;font:600 14px Inter;color:var(--dim)}.endt{font:700 clamp(28px,5vh,44px) Inter,sans-serif;padding:8px 18px;border-radius:14px;border:1.5px solid var(--beer);background:var(--panel);color:var(--ink);text-align:center}.endw .wbtn{min-height:48px;padding:8px 18px;font-size:17px}.panel .endw{justify-items:start}.panel .endw .chips{justify-content:flex-start}@media (orientation:landscape) and (min-width:900px){.stage .hubp{font-size:clamp(14px,2.5vh,24px)}}
 .croc .tooth{cursor:pointer}
 .croc .tooth path{fill:#fffdf3;stroke:#7d6a4f;stroke-width:2;transition:transform .15s}
 .croc .tooth:hover path{fill:#fff2b8}
@@ -388,7 +390,8 @@ function autoPicks(s){const n={...s,picks:{...s.picks}};const r=rank(s);r.forEac
 function next(s){
  switch(s.phase){
   case'start':return{...s,phase:'call'};
-  case'call':return{...s,phase:'welcome',wi:0};
+  // Ab vier Eingeloggten geht es los: Wer fehlt, ist deaktiviert, und kommt beim Einloggen von selbst wieder dazu
+  case'call':{const L=s.logged||{},da=ALLFIG.filter(f=>L[f.id]).length;return{...s,phase:'welcome',wi:0,...(da>=4?{off:Object.fromEntries(ALLFIG.filter(f=>!L[f.id]).map(f=>[f.id,true]))}:{})}}
   case'welcome':return s.wi<WELCOME.length-1?{...s,wi:s.wi+1}:{...s,phase:'present',pi:0};
   case'present':return s.pi<FIG.length-1?{...s,pi:s.pi+1}:{...s,phase:'rules'};
   case'rules':return newGame(s);
@@ -396,6 +399,7 @@ function next(s){
   case'rank':return{...s,phase:'wahl',picks:{},pturn:0};
   case'wahl':return{...autoPicks(s),phase:'codes'};
   case'codes':return{...s,phase:'spiele',g:null,hubAt:Date.now(),endAt:s.endAt||next1am()};
+  case'spiele':return !s.g&&hubNeu(s)&&!s.hubAsk?{...s,hubAsk:true}:s;
   default:return s;
  }
 }
@@ -409,7 +413,7 @@ function prev(s){
   case'rank':return newGame(s);
   case'wahl':return{...s,phase:'rank',picks:{},pturn:0};
   case'codes':return{...s,phase:'wahl',picks:{},pturn:0};
-  case'spiele':return s.g?{...s,g:null}:{...s,phase:'codes'};
+  case'spiele':return s.g?{...s,g:null}:hubNeu(s)&&s.hubAsk?{...s,hubAsk:false}:{...s,phase:'codes'};
   default:return s;
  }
 }
@@ -531,7 +535,7 @@ function say(t,ak){if(!sound||!t)return;++SAYID;
  if(tts){tts.speak(t,{voice:(VOICE==='f'||VOICE==='rec')?'rounded':VOICE,rate:.85,language:'de'}).catch(e=>console.warn('tts',e&&e.code));return}
  try{const ss=window.speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.85;u.pitch=.55;const v=ss.getVoices().find(v=>/^de/i.test(v.lang)&&/male|mann|markus|yannick|daniel/i.test(v.name))||ss.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;ss.speak(u)}catch(e){}}
 function recList(){
- return[['Ruf und Begrüssung',[['call',CALL],['w0',WELCOME[0]]]],['Vorstellung',FIG.map((f,i)=>['p'+i,f.n+'. '+f.v+' '+f.h+' Prost!'])],['Krokodil',[['rules',RULES],...FIG.map(f=>['c_'+f.id,RH.c(f.n)]),...FIG.map(f=>['snap_'+f.id,RH.snap(f.n)])]],['Rangliste und Wahl',[...FIG.map(f=>['rank_'+f.id,RH.rank(f.n)]),...FIG.map(f=>['wahl_'+f.id,RH.wahl(f.n)]),['codes',RH.codes],['probe',PROBE]]],['Sterne',[...TEAMS.map(t=>['star_'+t.id,STXT.start(t.n)]),...TEAMS.map(t=>['win_'+t.id,STXT.win(t.n)])]],['Spiele',[['g_hub',GINTRO.hub],...GAMES.map(x=>['g_'+x.id,GINTRO[x.id]]),['g_rekord',GINTRO.rekord]]],['Rangverkündung',[['rev_intro',REVTXT.intro],['rev_first',REVTXT.first],...ALLFIG.map(f=>['nm_'+f.id,f.n])]],['Krokodil-Geräusche',[['sfx_snap','Schnapp-Geräusch: laut in die Hände klatschen oder kräftig «Schnapp!» rufen'],['sfx_laugh','Lachen des Krokodils: tief und fies «Hahaha!»'],...GTEXT.map((t,i)=>['sfx_t'+i,'Zahn gedrückt: «'+t+'»'])]]];
+ return[['Ruf und Begrüssung',[['call',CALL],['w0',WELCOME[0]]]],['Vorstellung',FIG.map((f,i)=>['p'+i,f.n+'. '+f.v+' '+f.h+' Prost!'])],['Krokodil',[['rules',RULES],...FIG.map(f=>['c_'+f.id,RH.c(f.n)]),...FIG.map(f=>['snap_'+f.id,RH.snap(f.n)])]],['Rangliste und Wahl',[...FIG.map(f=>['rank_'+f.id,RH.rank(f.n)]),...FIG.map(f=>['wahl_'+f.id,RH.wahl(f.n)]),['codes',RH.codes],['probe',PROBE]]],['Sterne',[...TEAMS.map(t=>['star_'+t.id,STXT.start(t.n)]),...TEAMS.map(t=>['win_'+t.id,STXT.win(t.n)])]],['Spiele',[['hub_info',HUBINFO.join(' ')],['hub_frage',HUBFRAGE.join(' ')],['g_hub',GINTRO.hub],...GAMES.map(x=>['g_'+x.id,GINTRO[x.id]]),['g_rekord',GINTRO.rekord]]],['Rangverkündung',[['rev_intro',REVTXT.intro],['rev_first',REVTXT.first],...ALLFIG.map(f=>['nm_'+f.id,f.n])]],['Krokodil-Geräusche',[['sfx_snap','Schnapp-Geräusch: laut in die Hände klatschen oder kräftig «Schnapp!» rufen'],['sfx_laugh','Lachen des Krokodils: tief und fies «Hahaha!»'],...GTEXT.map((t,i)=>['sfx_t'+i,'Zahn gedrückt: «'+t+'»'])]]];
 }
 function voiceName(v){return v==='rec'?'Meine Aufnahmen':v==='f'?'Computerstimme (Mann)':v.startsWith('d:')?v.slice(2):(VOICES.find(x=>x[0]===v)||[,v])[1]}
 const PROBE='Hier spricht der Förster, ich bin zurück, es ist wieder so weit, was für ein Glück!';
@@ -553,7 +557,7 @@ function speech(s){
   case'rank':return['rank',RH.rank(fn(rank(s)[0])),'rank_'+rank(s)[0]];
   case'wahl':{const p=rank(s)[s.pturn];return['wahl'+s.pturn,p?RH.wahl(fn(p)):'','wahl_'+p]}
   case'codes':return['codes',RH.codes,'codes'];
-  case'spiele':{const g=s.g;if(!g)return['hub'+(s.hubAt||0),GINTRO.hub,'g_hub'];
+  case'spiele':{const g=s.g;if(!g&&hubNeu(s))return s.hubAsk?['hubfrage',HUBFRAGE.join(' '),'hub_frage']:['hubinfo',HUBINFO.join(' '),'hub_info'];if(!g)return['hub'+(s.hubAt||0),GINTRO.hub,'g_hub'];
    if(g.id==='essen'){if(s.vote&&s.vote.open)return['star'+s.vote.c+(s.vote.at||''),STXT.start(tm(s.vote.c).n),'star_'+s.vote.c];if(rated(s).length===TEAMS.length){const w=standings(s)[0];return['win',STXT.win(w.t.n),'win_'+w.t.id]}return['','','']}
    if(g.id==='croc'&&g.k&&!g.done){if(g.snapped)return['snapG'+g.k+g.round,RH.snap(fn(g.lastOut)),'snap_'+g.lastOut];return['gc'+g.k+g.round,g.teeth.some(Boolean)?'':RH.c(fn(g.alive[g.turn])),'c_'+g.alive[g.turn]]}
    if(g.id==='wwae'&&g.k&&g.open)return['ww'+g.k,'Wer würde am ehesten '+WWQ[g.qi].replace(/^…/,''),''];
@@ -581,7 +585,7 @@ function crocSVG(s){
  for(let i=0;i<NT;i++){const x=110+i*w,cls=s.teeth[i]?(i===s.bad&&s.snapped?'tooth down bad':'tooth down'):'tooth';
   teeth+=`<g class="${cls}" data-a="tooth" data-v="${i}" role="button" aria-label="Zahn ${i+1}"><rect x="${x}" y="150" width="${w}" height="70" fill="transparent"/><path d="M${x+3} 212 L${x+w/2} ${172} L${x+w-3} 212Z"/></g>`}
  let up='';for(let i=0;i<NT;i++){const x=110+i*w;up+=`<path d="M${x+5} 186 L${x+w/2} 206 L${x+w-5} 186Z" fill="#fffdf3" stroke="#7d6a4f" stroke-width="1.5"/>`}
- return`<svg class="croc${s.snapped?' snap':''}" viewBox="0 -110 700 430" aria-label="Krokodil">
+ return`<svg class="croc${s.snapped?' snap':''}" viewBox="35 -50 650 368" aria-label="Krokodil">
  <ellipse cx="360" cy="300" rx="320" ry="14" fill="#00000055"/>
  <path d="M70 212 Q60 270 120 282 L600 286 Q660 280 660 230 L640 210Z" fill="#4f8a32" stroke="#2e5a1c" stroke-width="4"/>
  <path d="M90 214 L620 210 Q610 236 560 240 L120 244 Q88 240 90 214Z" fill="#c9566a"/>
@@ -591,7 +595,7 @@ function crocSVG(s){
  <circle cx="520" cy="96" r="30" fill="#5d9a3f" stroke="#2e5a1c" stroke-width="4"/><circle cx="526" cy="92" r="14" fill="#fff3d6"/><circle cx="530" cy="92" r="7" fill="#170c0a"/>
  <circle cx="90" cy="140" r="5" fill="#2e5a1c"/><circle cx="110" cy="134" r="5" fill="#2e5a1c"/>
  <g fill="#4f8a32">${[...Array(6)].map((_,i)=>`<circle cx="${200+i*55}" cy="${108-i*3}" r="9"/>`).join('')}</g></g>
- ${s.snapped?`<g class="haha"><path d="M440 -90h220a18 18 0 0 1 18 18v56a18 18 0 0 1-18 18H560l-30 34 4-34h-94a18 18 0 0 1-18-18v-56a18 18 0 0 1 18-18z" fill="#fff3d6"/><text x="550" y="-28" text-anchor="middle" font-family="Rye,Georgia,serif" font-size="40" fill="#8e2238">Hahaha!</text></g>`:''}
+ ${s.snapped?`<g class="haha"><g transform="translate(-352 44)"><path d="M440 -90h220a18 18 0 0 1 18 18v56a18 18 0 0 1-18 18H560l-30 34 4-34h-94a18 18 0 0 1-18-18v-56a18 18 0 0 1 18-18z" fill="#fff3d6"/><text x="550" y="-28" text-anchor="middle" font-family="Rye,Georgia,serif" font-size="40" fill="#8e2238">Hahaha!</text></g></g>`:''}
  </svg>`;
 }
 
@@ -656,9 +660,13 @@ const RAD=[['Abwasch!','#8e2238'],['Holt die Runde','#c97a12'],['Trinkspruch','#
 const wrapT=t=>{if(t.length<=11)return[t];const w=t.split(' ');let best=[t],bd=99;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.abs(a.length-b.length);if(d<bd){bd=d;best=[a,b]}}return best};
 const WINAT=k=>+(String(k).replace(/\D/g,''))||0;
 const ansOf=(s,k)=>(s.ans||{})[k]||{};
-const DEFW={scopa:1.5,zeit:1,emoji:1,shit:1,essen:2,pong:1.5,slf:1,schaetz:1,quiz:1,finto:1,flip:1,rahm:1,tipp:1,mehr:.5,wer:1,turm:1,maze:1,wwae:.5,croc:.5,flasche:0,rad:0};
+// Geschätzte Dauer in Minuten bei acht Spielern. Gewicht: 10 Minuten = ×1, mindestens ×0,5, höchstens ×3
+const DUR={essen:20,scopa:45,pong:45,shit:20,schaetz:15,finto:15,wer:15,turm:15,slf:10,quiz:10,emoji:10,maze:10,croc:10,wwae:5,mehr:5,flip:5,rahm:3,tipp:2,zeit:2,flasche:5,rad:5};
+const GDUR=DUR.essen/TEAMS.length;
+const DEFW=Object.fromEntries(Object.keys(DUR).map(id=>[id,id==='flasche'||id==='rad'?0:DUR[id]>=30?3:Math.max(.5,Math.round(DUR[id]/5)/2)]));
+const durB=m=>`<span class="dur">ca. ${m} Min.</span>`;
 const WSTEPS=[0,.5,1,1.5,2,3];
-const wOf=(s,id)=>{const w=(s.w||{})[id];return typeof w==='number'?w:(DEFW[id]??0)};
+const wOf=(s,id)=>{const w=(s.wz||{})[id];return typeof w==='number'?w:(DEFW[id]??0)};
 const fmtW=w=>w?'×'+String(w).replace('.',','):'Spass';
 const addGP=(s,id,m)=>{const gp={...(s.gp||{})},x={...(gp[id]||{})};for(const f in m)x[f]=(x[f]||0)+m[f];gp[id]=x;return{...s,gp}};
 function gameRank(s,id){let rows;
@@ -721,7 +729,7 @@ function pongResult(g){const w=g.w||{},nt=g.teams.length;if(w.f==null)return nul
  if(nt===3)return[w.f,second,[1,2].find(x=>x!==w.h1)];
  if(w.p3==null)return null;const p3=M.find(m=>m.id==='p3');return[w.f,second,w.p3,p3.t.find(x=>x!==w.p3)]}
 
-function essenBody(s){const open=s.vote&&s.vote.open?s.vote.c:null,st=standings(s),all=st.length===TEAMS.length;
+function essenBody(s){const open=s.vote&&s.vote.open?s.vote.c:null,st=standings(s),all=st.length===TEAMS.length,one=TEAMS.find(t=>t.id===(s.g||{}).c);
    const tile=t=>{const T=tally(s,t.id),mem=Object.keys(s.picks||{}).filter(k=>s.picks[k]===t.id).map(fn).join(', ');
     let body;
     if(open===t.id)body=`<div class="live">Abstimmung läuft: <b>${T.got} von ${T.need}</b></div><div class="chips">${voters(s,t.id).map(f=>`<span class="chip${T.who.includes(f)?' on':''}">${esc(fn(f))}</span>`).join('')}</div><div class="rbtns">${B('proxy','Am iPad erfassen',t.id,'ghost')}${B('closevote','Abschliessen',t.id)}</div>`;
@@ -729,7 +737,7 @@ function essenBody(s){const open=s.vote&&s.vote.open?s.vote.c:null,st=standings(
     else body=B('startvote','Bewertung starten',t.id,open?'ghost':'')+(open?'':'');
     return`<div class="tile${open===t.id?' open':''}"><h3>${t.n}</h3><div class="meta">${esc(mem||'Team noch nicht gewählt')}</div>${body}</div>`};
    const win=`<div class="tile wintile"><h3>Rangliste Essen</h3>${st.length?(all?`<div class="crown">Team ${st[0].t.n}</div><div class="meta">${esc(Object.keys(s.picks||{}).filter(k=>s.picks[k]===st[0].t.id).map(fn).join(', '))}</div>`:'<div class="meta">Zwischenstand</div>')+`<ol class="mini-rank">${st.map((x,i)=>`<li><b>${i+1}</b><span>${x.t.n}</span>${starsHTML(x.avg)}<em>${fmt(x.avg)}</em></li>`).join('')}</ol>`:'<div class="meta">Noch kein Gang bewertet.</div>'}</div>`;
-   return`<div class="ghead">${B('gclose','‹ Zentrale',null,'ghost')}<div class="big gold">Essen bewerten</div><span class="wbadge">zählt ${fmtW(wOf(s,'essen'))}</span></div><div class="tiles">${TEAMS.map(tile).join('')}${win}</div>`}
+   return`<div class="ghead">${B('gclose','‹ Zentrale',null,'ghost')}<div class="big gold">${one?one.n+' bewerten':'Essen bewerten'}</div><span class="wbadge">Essen zählt ${fmtW(wOf(s,'essen'))}</span></div><div class="tiles${one?' solo':''}">${(one?[one]:TEAMS).map(tile).join('')}${win}</div>`}
 
 function mazePhRes(s,P){const a=ansOf(s,P.k);return P.alive.map(f=>({f,t:a[f]?a[f].t:null,sc:a[f]?a[f].sc:0})).sort((x,y)=>(y.t??-1)-(x.t??-1)||y.sc-x.sc)}
 function mazePhRank(P){if(P.mode==='one')return P.final||P.alive;const r=[P.alive[0]];for(let i=P.hist.length-1;i>=0;i--){P.hist[i].out.forEach(f=>{if(!r.includes(f))r.push(f)})}return r}
@@ -749,17 +757,16 @@ const fintoQ=g=>g.custom||FQ[g.qi]||['',''];
 const fintoTxt=t=>esc(t).replace('___','<span class="blank">______</span>');
 function fintoOpts(s,g){const q=fintoQ(g),w=ansOf(s,g.k+'w'),m={};FIG.forEach(f=>{const t=String(w[f.id]||'').trim();if(!t)return;const k=norm(t);(m[k]=m[k]||{t,by:[]}).by.push(f.id)});return shuffle([...Object.values(m),{t:q[1],by:null}])}
 function gamesHub(s){
- const T=totals(s),any=T.some(x=>x.tot>0);
  const mini=id=>{const r=gameRank(s,id);if(id==='essen'){const st=standings(s);return st.length?`<ol class="tmini">${st.slice(0,3).map((x,i)=>`<li><b>${i+1}.</b> ${x.t.n} <em>${fmt(x.avg)}</em></li>`).join('')}</ol>`:'<div class="meta">Noch kein Gang bewertet.</div>'}
   if(!RANKED.includes(id))return'<div class="meta">Ohne Rangliste</div>';
   return r?`<ol class="tmini">${r.slice(0,3).map(x=>`<li><b>${x.r}.</b> ${esc(fn(x.f))} <em>${fmtP(x.v)}</em></li>`).join('')}</ol>`:'<div class="meta">Noch nicht gespielt.</div>'};
  const open=s.vote&&s.vote.open;
  const played=id=>id==='essen'?rated(s).length===TEAMS.length:!!(((s.gp||{})[id]&&Object.keys(s.gp[id]).length)||(s.glog||{})[id]);
- const ess=`<div class="tile htile essen${open?' open':''}${played('essen')?' done':''}"><div class="th"><h3>Essen bewerten</h3><span class="wbadge">${fmtW(wOf(s,'essen'))}</span></div>${open?`<div class="live">Läuft: <b>${tm(s.vote.c).n}</b></div>`:''}${mini('essen')}<div class="grow"></div>${B('gopen',open?'Zur Abstimmung':'Öffnen','essen')}</div>`;
- const tiles=GAMES.map(g=>`<div class="tile htile${played(g.id)?' done':''}"><div class="th"><h3>${played(g.id)?'✓ ':''}${esc(g.n)}</h3><span class="wbadge${wOf(s,g.id)?'':' off'}">${fmtW(wOf(s,g.id))}</span></div>${mini(g.id)}<div class="grow"></div>${B('gopen',played(g.id)?'Nochmals':'Spielen',g.id,played(g.id)?'ghost':'')}</div>`).join('');
- const tot=!s.revealed?`<div class="tile pokal htile total secret"><h3>Gesamtrangliste</h3><div class="crown small">Geheim</div><p class="meta">Wird um ${hhmm(endAtOf(s))} Uhr vom Förster verkündet, von hinten nach vorne.</p><div class="grow"></div></div>`:`<div class="tile pokal htile total"><h3>Gesamtrangliste</h3>${any?`<div class="crown small">${esc(fn(T[0].f))}</div>`:'<div class="meta">Füllt sich mit jedem Spiel und jeder Bewertung.</div>'}<ol class="mini-rank pk">${T.map(x=>`<li><b>${x.r}</b><span>${esc(fn(x.f))}</span><em>${fmtP(x.tot)}</em></li>`).join('')}</ol><div class="grow"></div>${B('gopen','Details','total','ghost')}</div>`;
+ const ess=TEAMS.map((t,i)=>{const run=open&&s.vote.c===t.id,dn=(s.done||{})[t.id],T=tally(s,t.id),mem=FIG.filter(f=>(s.picks||{})[f.id]===t.id).map(f=>f.n).join(', ');
+  return`<div class="tile htile gang${run?' open':''}${dn?' gdone':''}"><div class="th"><h3>${dn?'✓ ':''}${t.n}</h3><span class="tb"><span class="wbadge gbadge">★ Gang ${i+1}</span>${durB(GDUR)}</span></div>${run?`<div class="live">Läuft: <b>${T.got} von ${T.need}</b></div>`:dn?`<div class="gst">${starsHTML(T.avg)}<b>${fmt(T.avg)}</b></div>`:`<div class="meta">${esc(mem||'Team noch nicht gewählt')}</div>`}<div class="grow"></div>${B('gangopen',run?'Zur Abstimmung':dn?'Ansehen':'Bewerten',t.id,dn&&!run?'ghost':'')}</div>`}).join('');
+ const tiles=GAMES.map(g=>`<div class="tile htile${played(g.id)?' done':''}"><div class="th"><h3>${played(g.id)?'✓ ':''}${esc(g.n)}</h3><span class="tb"><span class="wbadge${wOf(s,g.id)?'':' off'}">${fmtW(wOf(s,g.id))}</span>${durB(DUR[g.id])}</span></div>${mini(g.id)}<div class="grow"></div>${B('gopen',played(g.id)?'Nochmals':'Spielen',g.id,played(g.id)?'ghost':'')}</div>`).join('');
  const tg=new Date(endAtOf(s));
- return`<div class="hubtop"><div class="hubh">Zentrale</div><div class="cdwrap"><span class="cdl">bis ${hhmm(endAtOf(s))} Uhr</span><span class="cdown" data-to="${tg.getTime()}">--:--:--</span></div></div><div class="hub">${ess}${tiles}${tot}</div>`}
+ return`<div class="hubtop"><div class="hubh">Zentrale</div><div class="cdwrap"><span class="cdl">bis ${hhmm(endAtOf(s))} Uhr</span><span class="cdown" data-to="${tg.getTime()}">--:--:--</span></div></div><div class="hub">${ess}${tiles}</div>`}
 function totalBody(s){
  if(!s.revealed)return`<div class="ghead">${B('gclose','‹ Zentrale',null,'ghost')}<div class="big gold">Gesamtrangliste</div><span></span></div><p class="lead">Noch geheim. Sie wird am Schluss verkündet.</p>`;
  const T=totals(s),cols=RANKED.filter(id=>wOf(s,id)&&gameRank(s,id)),nm=id=>id==='essen'?'Essen':gname(id);
@@ -1002,6 +1009,16 @@ function mazeRun(fig,onEnd,label,opt){opt=opt||{};let life=0;
 }
 
 // ---------- Schluss: Alarm und Rangverkündigung ----------
+// Nächster Zeitpunkt mit dieser Uhrzeit: 23:30 heute Abend, 01:00 morgen früh
+const zeitZu=h=>{const[a,b]=h.split(':').map(Number),t=new Date();t.setHours(a,b,0,0);if(t.getTime()<=Date.now())t.setDate(t.getDate()+1);return t.getTime()};
+const ENDZ=['23:00','23:30','00:00','00:30','01:00','01:30','02:00'];
+const endWahl=s=>{const h=hhmm(endAtOf(s));return`<div class="endw"><label>Uhrzeit<input type="time" class="endt" value="${h}"></label><div class="chips">${ENDZ.map(z=>`<button data-a="endpick" data-v="${z}" class="wbtn${z===h?' on':''}">${z}</button>`).join('')}</div></div>`};
+// Beim ersten Öffnen erklärt der Förster die Zentrale und fragt nach der Zeit der Rangverkündung
+const HUBINFO=['Hier ist die Zentrale, das Herz dieser Nacht,','hier wird bewertet, gespielt und gelacht.','Nach jedem Gang gebt ihr Sterne fürs Essen,','kein Kochteam wird dabei vergessen.','Tippt auf ein Spiel, und schon geht es los,','die Zahl zeigt, was es zählt, klein oder gross.','Was ihr gespielt habt, das leuchtet dann grün,','so seht ihr, wie weit wir durchs Dickicht schon ziehn.','Die Punkte, die zählt der Förster im Stillen,','wer führt, das verrät er nicht, beim besten Willen.'];
+const HUBFRAGE=['Nun sagt mir, ihr Jungs, zu welcher Stund','geb ich die Rangliste des Abends kund?'];
+const hubNeu=s=>!s.endSet&&!s.revealed;
+const hubIntro=s=>!s.hubAsk?`<div class="big gold">Die Zentrale</div><div class="poem small hubp">${HUBINFO.map(t=>`<div>${esc(t)}</div>`).join('')}</div>${B('next','Weiter','','huge')}`
+ :`<div class="big gold">Wann ist die Rangverkündung?</div><div class="poem small">${HUBFRAGE.map(t=>`<div>${esc(t)}</div>`).join('')}</div>${endWahl(s)}<p class="lead">Zu dieser Zeit meldet sich der Förster von selbst. Ändern könnt ihr sie jederzeit in den Einstellungen.</p>${B('endset','Zeit übernehmen','','huge')}`;
 const next1am=()=>{const t=new Date();if(t.getHours()>=1)t.setDate(t.getDate()+1);t.setHours(1,0,0,0);return t.getTime()};
 const endAtOf=s=>s.endAt||next1am();
 const hhmm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -1049,9 +1066,9 @@ function masterBody(s){
   case'call':{const L=s.logged||{},n=FIG.filter(f=>L[f.id]).length;
    return`<div class="call">${CALL}</div>
    <div class="linkbox">${hasUrl(s)?`<div class="qr" data-qr="${esc(appUrl(s))}"></div>`:''}<div><div class="note">${hasUrl(s)?'QR-Code mit der Handykamera scannen und mit dem Code auf eurer Karte einloggen.':'Auf dem Handy öffnen und mit dem Code auf eurer Karte einloggen:'}</div><div class="applink${hasUrl(s)?' small':''}">${esc(appUrl(s).replace(/^https?:\/\//,''))}</div>${hasUrl(s)?'':'<div class="note">Platzhalter: Der richtige Link wird bei der Veröffentlichung eingetragen.</div>'}</div></div>
-   <p class="lead">${n} von ${NP()} sind da. Wer kein Handy hat, tippt hier auf seine Karte.</p>
+   <p class="lead">${n} von ${NP()} sind da. Ab vier könnt ihr starten. Wer kein Handy hat, tippt hier auf seine Karte.</p>
    <div class="figs">${FIG.map((f,i)=>`<button class="fig${L[f.id]?' on':''}" data-a="toggle" data-v="${f.id}" aria-pressed="${L[f.id]?'true':'false'}"><span class="frow">${ICONS[ALLFIG.indexOf(f)%ICONS.length]}<span class="fn">${esc(f.n)}</span></span><span class="fcode" aria-label="Code">${esc(s.codes[f.id])}</span><span class="tag">${L[f.id]?'ist da':'fehlt noch'}</span></button>`).join('')}</div>
-   ${n<NP()?`<button class="huge" disabled>Weiter (${n}/${NP()})</button><p class="note callnote">Zum Testen geht es unten mit «Weiter» trotzdem.</p>`:B('next','Alle da: Weiter','','huge')}`}
+   ${n<4?`<button class="huge" disabled>Noch ${4-n} bis zum Start</button><p class="note callnote">Zum Testen geht es unten mit «Weiter» trotzdem.</p>`:B('next',n<NP()?`Mit ${n} Spielern starten`:'Alle da: Weiter','','huge')}`}
   case'welcome':return`<div class="big gold">Der Förster spricht</div><div class="poem">${WTEXT.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
   case'present':{const f=FIG[Math.min(s.pi,FIG.length-1)],ok=s.present[f.id]||(s.logged||{})[f.id];
    return`<div class="lead">Der Förster stellt vor, ${s.pi+1} von ${NP()}</div><div class="big gold">${esc(f.n)}</div><div class="verse">${esc(f.v)}</div><div class="note">Alle erheben das Glas</div><div class="verse gold">${esc(f.h)} Prost!</div>
@@ -1065,7 +1082,7 @@ function masterBody(s){
    return`${p?`<div class="lead">Wahl ${s.pturn+1} von ${NP()}</div><div class="big"><span class="gold">${esc(fn(p))}</span>, wo willst du kochen?</div>`:`<div class="big">Alle haben gewählt.</div>`}
    <div class="teams">${TEAMS.map(t=>{const m=Object.keys(s.picks).filter(k=>s.picks[k]===t.id);return`<div class="team"><h3>${t.n}</h3><span class="meta">${m.length} von ${t.size} · Start ${t.start} Uhr</span><ul>${m.map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul>${p&&free(s,t.id)>0?B('pick','Wählen',t.id):''}</div>`}).join('')}</div>`}
 
-  case'spiele':return !s.g?gamesHub(s):s.g.id==='essen'?essenBody(s):s.g.id==='total'?totalBody(s):gameBody(s);
+  case'spiele':return !s.g?hubNeu(s)?hubIntro(s):gamesHub(s):s.g.id==='essen'?essenBody(s):s.g.id==='total'?totalBody(s):gameBody(s);
   case'codes':return`<div class="big gold">Ab an die Töpfe!</div><p class="lead">Was euer Team kocht, seht ihr jetzt auf dem Handy, eingeloggt mit eurem Code.</p>
    <div class="teams">${TEAMS.map(t=>`<div class="team"><h3>${t.n}</h3><span class="meta">Start ${t.start} Uhr</span><ul>${Object.keys(s.picks).filter(k=>s.picks[k]===t.id&&FIG.some(f=>f.id===k)).map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul></div>`).join('')}</div>`;
  }
@@ -1102,8 +1119,8 @@ function settingsView(s,c){
  if(c.peek){const f=c.peek;return`<div class="overlay"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Sicht: ${esc(fn(f))}</h2>${B('peekback','Zurück',null,'ghost')}</div><div class="preview phone">${phoneView(s,{code:s.codes[f]})}</div></div></div>`}
  return`<div class="overlay"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Einstellungen <small style="font:500 13px Inter;opacity:.6">Version ${esc(((document.querySelector('meta[name=app-version]')||{}).content||'').replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$3.$2. $4:$5'))}</small></h2>${B('close','Schliessen',null,'ghost')}</div>
  <div><h3 style="font:700 17px Inter">Mitspieler heute</h3><p class="note">Wer nicht kommt, wird hier deaktiviert. Alle Spiele, Teams und Ranglisten richten sich dann nach den Aktiven. Mindestens vier, für die vier Gänge. ${FIG.length} von ${ALLFIG.length} aktiv.</p><div class="grid">${ALLFIG.map(f=>{const on=!(s.off||{})[f.id];return B('toggleoff',(on?'✓ ':'✕ ')+f.n,f.id,on?'':'ghost')}).join('')}</div><p class="note">Teamgrössen bei ${FIG.length}: ${TEAMS.map(t=>t.n+' '+t.size).join(', ')}.</p></div>
- <div><h3 style="font:700 17px Inter">Schluss und Rangverkündung</h3><p class="note">Der Countdown in der Zentrale läuft bis <b>${hhmm(endAtOf(s))} Uhr</b>. Dann ertönt ein Alarm. Ohne Snooze innert 2 Minuten verkündet der Förster die Gesamtrangliste von hinten nach vorne. Bis dahin bleibt sie geheim. ${s.revealed?'Die Rangliste ist bereits verkündet.':''}</p>
- <div class="grid">${B('revnow','Rangverkündung jetzt starten',null,'wine')}${B('endadj','Schluss −30 Min.','-30','ghost')}${B('endadj','Schluss +30 Min.','30','ghost')}${B('end1','Schluss auf 01:00',null,'ghost')}${s.revealed?B('revhide','Rangliste wieder verstecken',null,'ghost'):''}</div></div>
+ <div><h3 style="font:700 17px Inter">Schluss und Rangverkündung</h3>${endWahl(s)}<div class="grid" style="margin:8px 0">${B('endset','Zeit übernehmen')}</div><p class="note">Startet automatisch um <b>${hhmm(endAtOf(s))} Uhr</b>. Der Countdown läuft in der Zentrale, dann ertönt ein Alarm. Ohne Snooze innert 2 Minuten verkündet der Förster die Gesamtrangliste von hinten nach vorne. Bis dahin bleibt sie geheim. ${s.revealed?'Die Rangliste ist bereits verkündet.':''}</p>
+ <div class="grid">${B('revnow','Rangverkündung jetzt starten',null,'wine')}${s.revealed?B('revhide','Rangliste wieder verstecken',null,'ghost'):''}</div></div>
  <div><h3 style="font:700 17px Inter">Sicht eines Spielers testen</h3><p class="note">Zeigt das Handy der Figur so, wie es gerade aussieht. Sterne und alle Spiel-Eingaben kannst du dort auch im Namen der Figur machen.</p><div class="grid">${FIG.map(f=>B('peek',f.n,f.id,'ghost')).join('')}</div></div>
  <div><h3 style="font:700 17px Inter">Zugangscodes</h3><p class="note">Nur hier sichtbar. Mit dem Code sieht jeder auf dem Handy nur sein eigenes Team.</p><div class="clist">${FIG.map(f=>`<div class="crow"><span>${esc(f.n)}</span><strong>${esc(s.codes[f.id])}</strong><a class="wa" href="${waLink(f,s)}" target="_blank" rel="noopener">WhatsApp</a></div>`).join('')}</div><p class="note">Der Knopf öffnet WhatsApp mit fertigem Text, den Empfänger wählst du dort.</p></div>
  <div><h3 style="font:700 17px Inter">Link zur App</h3>${qrBox(appUrl(s),'QR-Code zum Scannen für die Gäste.')}<p class="note">Erscheint beim Ruf, auf der Startseite und im WhatsApp-Text. Leer lassen = ${esc(APP_URL)}.</p>
@@ -1115,7 +1132,7 @@ function settingsView(s,c){
  <p class="note">Natürlicher klingt eine Männerstimme in hoher Qualität vom iPad selbst: Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch, dort eine Männerstimme mit «Erweitert» oder «Premium» laden. Danach erscheint sie hier.</p></div>
  <div><h3 style="font:700 17px Inter">Eigene Stimme</h3><p class="note">Lies alle Texte selbst ein. Beim ersten Mal fragt das iPad nach dem Mikrofon.</p>${B('recmode','Aufnahme-Modus öffnen')}
  <p class="note" style="margin-top:12px">Verfremdung deiner Stimme:</p><div class="grid">${[['.93','Leicht'],['.86','Mittel'],['.79','Stark']].map(([v,n])=>B('pitch',(Math.abs(PITCH-v)<.001?'✓ ':'')+n,v,Math.abs(PITCH-v)<.001?'':'ghost')).join('')}</div></div>
- <div><h3 style="font:700 17px Inter">Gewichtung Gesamtrangliste</h3><p class="note">Faktor pro Spiel. Empfehlung: Essen ×2, Bierpong ×1,5, Stadt Land Fluss, Schätzfrage, Quiz, Flunkerei, Bierdeckel-Flip und -Turm, Kaffeerahm-Flip, Tipp-Duell, Wer bin ich?, Eichel-Jagd ×1, Wer würde am ehesten, Mehrheit gewinnt und Krokodil ×0,5 (viel Zufall).</p>${['essen',...RANKED.slice(1)].map(id=>`<div class="crow"><span>${esc(id==='essen'?'Essen':gname(id))}</span><span class="rbtns">${WSTEPS.map(w=>`<button class="wbtn${wOf(s,id)===w?' on':''}" data-a="setw" data-v="${id}|${w}">${w?String(w).replace('.',','):'0'}</button>`).join('')}</span></div>`).join('')}</div>
+ <div><h3 style="font:700 17px Inter">Gewichtung Gesamtrangliste</h3><p class="note">Vorgabe nach geschätzter Dauer: 10 Minuten zählen ×1, kurze Spiele mindestens ×0,5, lange höchstens ×3. Das Essen rechnet mit vier Bewertungen zu 5 Minuten. Hier kannst du einzelne Faktoren ändern.</p>${['essen',...RANKED.filter(x=>x!=='essen')].map(id=>`<div class="crow"><span>${esc(id==='essen'?'Essen':gname(id))} ${durB(DUR[id])}</span><span class="rbtns">${WSTEPS.map(w=>`<button class="wbtn${wOf(s,id)===w?' on':''}" data-a="setw" data-v="${id}|${w}">${w?String(w).replace('.',','):'0'}</button>`).join('')}</span></div>`).join('')}</div>
  <div><h3 style="font:700 17px Inter">Springen zu</h3><div class="grid">${PH.map(p=>B('jump',PHN[p],p,'ghost')).join('')}</div></div>
  <div><h3 style="font:700 17px Inter">Alles zurücksetzen</h3><p class="note">Setzt alles zurück. Die Codes bleiben fest (2701 bis 2708), alle Spieler müssen sich danach aber neu einloggen. «Spiel neu beginnen» oben behält die Codes, meldet aber alle ab.</p>${B('reset',c.armed?'Ja, wirklich alles zurücksetzen':'Alles zurücksetzen',null,c.armed?'wine':'')}</div>
  <p class="note">${c.store.kind==='db'?(window.__fbErr?'Gemeinsamer Speicher verbunden, aber mit Fehler: '+esc(window.__fbErr):'Gemeinsamer Speicher verbunden: Handys sehen diesen Stand.'):'Ohne gemeinsamen Speicher: der Stand gilt nur in diesem Browser.'+(window.__fbErr?' Grund: '+esc(window.__fbErr):'')}</p></div></div>`;
@@ -1182,7 +1199,7 @@ function recView(s,c){
 function toast(t,ms){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);d.onclick=()=>d.remove();setTimeout(()=>d.remove(),ms||2200)}
 function render(c){
  const s=c.store.get();syncFig(s);
- if(c.role==='master'&&s.off&&s.logged){const back=Object.keys(s.off).filter(f=>s.off[f]&&s.logged[f]);if(back.length){const off={...s.off};back.forEach(f=>delete off[f]);c.store.set({...s,off}).catch(()=>{});toast(back.map(fn).join(', ')+' hat sich eingeloggt und ist wieder dabei');return}}
+ if(c.role==='master'&&s.off&&s.logged){const back=Object.keys(s.off).filter(f=>s.off[f]&&s.logged[f]);if(back.length){const off={...s.off};back.forEach(f=>delete off[f]);/* sind die Gänge schon gewählt, bekommt der Nachzügler einen freien Platz */const n={...s,off,picks:{...(s.picks||{})}};syncFig(n);if(s.phase==='codes'||s.phase==='spiele')back.forEach(f=>{const t=!n.picks[f]&&TEAMS.find(t=>free(n,t.id)>0);if(t)n.picks[f]=t.id});c.store.set(n).catch(()=>{});toast(back.map(fn).join(', ')+' hat sich eingeloggt und ist wieder dabei');return}}
  if(typeof s.pitch==='number')PITCH=s.pitch;
  if(c.code&&s.gen&&c.gen&&c.gen!==s.gen&&!(okpw(savedPw(c),s.mpw)&&savedPw(c))){c.code='';c.gen=0;c.loginFor=null;try{localStorage.removeItem('foerster-code');localStorage.removeItem('foerster-gen')}catch(e){}}
  c.role=okpw(savedPw(c),s.mpw)&&savedPw(c)?'master':myFig(s,c)?'phone':'login';
@@ -1201,7 +1218,7 @@ async function act(c,a,v,asFig){
  const me=asFig||myFig(s,c),G=s.g,setG=(n,extra)=>put({...s,...(extra||{}),g:n});
  const put=async n=>{try{await c.store.set(n)}catch(e){console.warn(e);toast('Speichern hat nicht geklappt')}};
  switch(a){
-  case'next':return put(next(s));
+  case'next':if(s.phase==='spiele'&&!s.g&&hubNeu(s)&&s.hubAsk)return act(c,'endset');return put(next(s));
   case'prev':return put(prev(s));
   case'toggle':return (s.logged||{})[v]?c.store.logout(v):c.store.login(v);
   case'here':return put({...s,present:{...s.present,[v]:true}});
@@ -1224,7 +1241,7 @@ async function act(c,a,v,asFig){
   case'close':c.settings=false;c.armed=false;c.last='';return render(c);
   case'peek':c.peek=v;c.last='';return render(c);
   case'peekback':c.peek=null;c.last='';return render(c);
-  case'reset':if(!c.armed){c.armed=true;c.last='';return render(c)}c.armed=false;c.settings=false;await put({...INIT(),mpw:s.mpw||DEFPW,pitch:s.pitch,applink:s.applink||'',w:s.w});try{await c.store.clearLogins()}catch(e){}try{await c.store.clearVotes()}catch(e){}try{await c.store.clearAns()}catch(e){}c.last='';render(c);return toast('Alles zurückgesetzt, neue Codes vergeben');
+  case'reset':if(!c.armed){c.armed=true;c.last='';return render(c)}c.armed=false;c.settings=false;await put({...INIT(),mpw:s.mpw||DEFPW,pitch:s.pitch,applink:s.applink||'',wz:s.wz});try{await c.store.clearLogins()}catch(e){}try{await c.store.clearVotes()}catch(e){}try{await c.store.clearAns()}catch(e){}c.last='';render(c);return toast('Alles zurückgesetzt, neue Codes vergeben');
   case'begin':ensureCtx();sound=true;warned=false;c.spoken='';return put({...s,phase:'call'});
   case'replay':{ensureCtx();sound=true;const[k,t,ak]=speech(s);c.spoken=k;c.last='';render(c);return say(t,ak)}
   case'startvote':{if(s.vote&&s.vote.open&&s.vote.c!==v)return toast('Zuerst die laufende Abstimmung abschliessen');ensureCtx();sound=true;try{await c.store.clearVotes(v)}catch(e){}const d={...(s.done||{})};delete d[v];return put({...c.store.get(),vote:{c:v,open:true,at:Date.now()},done:d})}
@@ -1238,13 +1255,16 @@ async function act(c,a,v,asFig){
     if(G2&&G2.id==='pong'&&G2.teams)toast('Bierpong: bitte Teams neu auslosen.')}
    await put(n);c.last='';render(c);return toast(fn(v)+(isOff?' ist deaktiviert':' ist wieder dabei'))}
   case'revnow':c.settings=false;c.last='';render(c);ensureCtx();sound=true;REVEAL=false;return revealStart(c);
+  case'endpick':{const w=(c.el.querySelector(c.settings?'.panel .endw':'.stage .endw'));if(w){w.querySelector('.endt').value=v;w.querySelectorAll('.wbtn').forEach(x=>x.classList.toggle('on',x.dataset.v===v))}return}
+  case'endset':{const h=c.el.querySelector(c.settings?'.panel .endt':'.stage .endt')?.value;if(!/^\d\d:\d\d/.test(h||''))return toast('Bitte eine Uhrzeit wählen');const at=zeitZu(h.slice(0,5));c.saidHub='hub'+(s.hubAt||0);await put({...s,endAt:at,endSet:true});c.last='';render(c);return toast('Rangverkündung um '+hhmm(at)+' Uhr')}
   case'endadj':{await put({...s,endAt:endAtOf(s)+(+v)*60000});c.last='';render(c);return toast('Schluss um '+hhmm(endAtOf(s)+(+v)*60000)+' Uhr')}
   case'end1':{await put({...s,endAt:next1am()});c.last='';render(c);return toast('Schluss um 01:00 Uhr')}
   case'revhide':{await put({...s,revealed:null});c.last='';return render(c)}
   case'showsheet':c.showSheet=true;c.last='';return render(c);
   case'hidesheet':c.showSheet=false;c.last='';return render(c);
+  case'gangopen':ensureCtx();sound=true;return put({...s,g:{id:'essen',c:v}});
   case'gopen':ensureCtx();sound=true;return put({...s,g:{id:v}});
-  case'setw':{const[id,w]=v.split('|');await put({...s,w:{...(s.w||{}),[id]:+w}});c.last='';return render(c)}
+  case'setw':{const[id,w]=v.split('|');await put({...s,wz:{...(s.wz||{}),[id]:+w}});c.last='';return render(c)}
   case'gclose':return put({...s,g:null});
   case'wwq':{const used=[...((G&&G.used)||[])];const qi=pick1(WWQ,used);used.push(qi);return setG({id:'wwae',qi,used,k:'ww'+Date.now(),open:true})}
   case'wwans':{if(!me||!G||G.id!=='wwae'||!G.open)return;return c.store.ans(G.k,me,v)}
@@ -1350,7 +1370,7 @@ async function act(c,a,v,asFig){
   case'proxyclose':c.proxyC=null;c.last='';return render(c);
   case'pvote':{const[t,f,n]=v.split('|');return c.store.vote(t,f,+n)}
   case'vote':{const me=myFig(s,c);const[t,n]=v.split('|');if(!me||!s.vote||!s.vote.open||s.vote.c!==t)return;return c.store.vote(t,me,+n)}
-  case'restart':if(!c.armedR){c.armedR=true;c.last='';render(c);setTimeout(()=>{if(c.armedR){c.armedR=false;c.last='';render(c)}},4000);return}c.armedR=false;c.settings=false;c.peek=null;c.spoken='';stopVoice();await put({...INIT(),mpw:s.mpw||DEFPW,codes:s.codes,pitch:s.pitch,applink:s.applink||'',w:s.w});try{await c.store.clearLogins()}catch(e){}try{await c.store.clearVotes()}catch(e){}try{await c.store.clearAns()}catch(e){}c.last='';render(c);return toast('Spiel beginnt von vorne. Alle müssen sich neu einloggen, die Codes bleiben gleich.');
+  case'restart':if(!c.armedR){c.armedR=true;c.last='';render(c);setTimeout(()=>{if(c.armedR){c.armedR=false;c.last='';render(c)}},4000);return}c.armedR=false;c.settings=false;c.peek=null;c.spoken='';stopVoice();await put({...INIT(),mpw:s.mpw||DEFPW,codes:s.codes,pitch:s.pitch,applink:s.applink||'',wz:s.wz});try{await c.store.clearLogins()}catch(e){}try{await c.store.clearVotes()}catch(e){}try{await c.store.clearAns()}catch(e){}c.last='';render(c);return toast('Spiel beginnt von vorne. Alle müssen sich neu einloggen, die Codes bleiben gleich.');
   case'mlogout':c.settings=false;try{localStorage.removeItem('foerster-mpw')}catch(e){}c.mem='';c.last='';return render(c);
   case'logout':{const me=Object.keys(s.codes||{}).find(f=>s.codes[f]===c.code);if(me&&s.phase==='call')c.store.logout(me).catch(()=>{});}c.loginFor=null;c.code='';try{localStorage.removeItem('foerster-code')}catch(e){}c.last='';return render(c);
  }
