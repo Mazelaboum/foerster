@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612311016">
+<head><meta name="app-version" content="202612311017">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1280,7 +1280,7 @@ function render(c){
  if(c.code&&s.gen&&c.gen&&c.gen!==s.gen&&!(okpw(savedPw(c),s.mpw)&&savedPw(c))){c.code='';c.gen=0;c.loginFor=null;try{localStorage.removeItem('foerster-code');localStorage.removeItem('foerster-gen')}catch(e){}}
  c.role=okpw(savedPw(c),s.mpw)&&savedPw(c)?'master':myFig(s,c)?'phone':'login';
  const html=c.role==='master'?masterView(s,c)+(c.settings?settingsView(s,c):c.proxyC?proxyView(s,c):''):c.role==='phone'?phoneView(s,c):loginView(c);
- if(html===c.last)return;c.last=html;c.el.innerHTML=html;
+ if(html===c.last)return;c.last=html;const _sc=[...c.el.querySelectorAll('.overlay,.panel')].map(e=>e.scrollTop),_wy=window.scrollY;c.el.innerHTML=html;try{c.el.querySelectorAll('.overlay,.panel').forEach((e,i)=>{if(_sc[i])e.scrollTop=_sc[i]});if(_wy&&Math.abs(window.scrollY-_wy)>2)window.scrollTo(0,_wy)}catch(e){}
  c.el.querySelectorAll('[data-qr]').forEach(q=>{try{if(window.QRCode)new QRCode(q,{text:q.dataset.qr,width:170,height:170,colorDark:'#170c0a',colorLight:'#fff3d6'})}catch(e){}});
  if(c.role==='master'&&s.vote&&s.vote.open){const T=tally(s,s.vote.c);if(T.need&&T.got>=T.need&&!c.closing){c.closing=true;const vc=s.vote.c;setTimeout(()=>{c.closing=false;const s2=c.store.get();if(s2.vote&&s2.vote.open&&s2.vote.c===vc)act(c,'closevote',vc)},1200)}}
  if(c.role==='master'&&s.phase==='spiele'&&s.g&&s.g.id==='finto'&&(s.g.step==='write'||s.g.step==='pick')){const kk=s.g.k+s.g.step,n=Object.keys(ansOf(s,s.g.k+(s.g.step==='write'?'w':'p'))).length;if(n>=FIG.length&&c.revealing!==kk){c.revealing=kk;setTimeout(()=>{const s2=c.store.get();if(s2.g&&s2.g.k+s2.g.step===kk)act(c,s2.g.step==='write'?'fshow':'freveal')},1200)}}
