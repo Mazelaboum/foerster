@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612312014">
+<head><meta name="app-version" content="202612312037">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -53,6 +53,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
 .rbar.ph{gap:10px;padding:4px 14px;margin-bottom:8px}.rbar.ph .rn{font-size:34px}.rbar.ph .rw,.rbar.ph .rn i{font-size:13px}.rbar.ph .rdots i{width:10px;height:10px}
 .hub .htile{cursor:pointer;transition:transform .12s,filter .12s}.hub .htile:active{transform:scale(.97);filter:brightness(1.15)}
 .testtag{display:inline-block;padding:6px 16px;border-radius:999px;background:#2d5a8a;color:#e6f1ff;font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:clamp(13px,2vh,18px)}
+.hlc{width:100%;padding:10px 14px;border-radius:14px;background:rgba(0,0,0,.25);border:1.5px solid var(--line);text-align:center;margin-bottom:8px}
+.hlc.ask{border:2px dashed var(--beer)}.hlc.ok{border-color:#4f8a32;background:rgba(60,110,40,.25)}.hlc.bad{border-color:#a33;background:rgba(140,30,30,.2)}
+.hll{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.hlt{font-size:17px;font-weight:700;color:var(--ink);margin:2px 0}.hlv{font:400 30px/1.1 Rye,serif;color:var(--foam)}.hlv.gold{color:var(--beer)}
+.hlarr{font:700 15px Inter,sans-serif;color:var(--beer);margin-left:6px}
+.hlq{font-size:16px;margin:4px 0 10px;color:var(--ink)}.hlq b{color:var(--beer)}
+.hlbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.hlbtns button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:86px;font-size:22px;border-radius:16px}
+.hlbtns button:not(.on){background:transparent;color:var(--ink);border:2px solid var(--beer)}.hlbtns button small{font-size:12px;font-weight:600;opacity:.85}.hlbtns button.on{background:var(--beer);color:#1a0d08;box-shadow:0 0 0 4px var(--foam);transform:scale(1.03)}
+.stage .hlq{font-size:clamp(18px,2.8vh,28px)}
+.wexp{text-align:left;font-size:14px;line-height:1.45;padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.2);margin-top:10px}.wexp ol{margin:6px 0 0;padding-left:20px}.wexp li{margin:3px 0}
+.wtab td small{color:var(--dim);font-size:11px}
+.ptrow{text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}.pth{display:flex;gap:8px;align-items:center;margin-bottom:6px}.pth small{color:var(--dim)}
+.ptchips{display:flex;flex-wrap:wrap;gap:6px}.ptc{min-height:34px;padding:4px 10px;font-size:13px;border-radius:999px;background:transparent;color:var(--dim);border:1.5px dashed var(--line);text-decoration:line-through}
+.ptc.on{background:rgba(60,110,40,.3);color:var(--ink);border:1.5px solid #4f8a32;text-decoration:none}.ptc i{font-style:normal;color:var(--beer);font-weight:800;margin-left:3px}
 </style>
 </head>
 <body>
@@ -729,15 +743,27 @@ const durB=m=>`<span class="dur">ca. ${m} Min.</span>`;
 const WSTEPS=[0,.5,1,1.5,2,3];
 const wOf=(s,id)=>{if(((s&&s.nocount)||{})[id])return 0;const w=(s.wz||{})[id];return typeof w==='number'?w:(DEFW[id]??0)};
 const fmtW=w=>w?'×'+String(w).replace('.',','):'Spass';
-const addGP=(s,id,m)=>{const gp={...(s.gp||{})},x={...(gp[id]||{})};for(const f in m)x[f]=(x[f]||0)+m[f];gp[id]=x;return{...s,gp}};
+function detectPart(s,id,m){const ids=new Set(FIG.map(f=>f.id)),out=new Set(Object.keys(m||{}).filter(f=>ids.has(f)&&(id!=='slf'||m[f])));const pre=[];
+ (function walk(o){if(o==null)return;if(typeof o==='string'){if(ids.has(o))out.add(o);else if(o.length>=6&&/\d{6}/.test(o))pre.push(o);return}if(Array.isArray(o)){o.forEach(walk);return}if(typeof o==='object')for(const k in o)walk(o[k])})(s.g||{});
+ const A=s.ans||{};for(const k in A){if(pre.some(q=>k.startsWith(q)))for(const f in A[k])if(ids.has(f))out.add(f)}return out}
+const addGP=(s,id,m)=>{const gp={...(s.gp||{})},x={...(gp[id]||{})};for(const f in m)x[f]=(x[f]||0)+m[f];gp[id]=x;const pt={...(s.part||{})},y={...(pt[id]||{})};detectPart(s,id,m).forEach(f=>y[f]=1);pt[id]=y;return{...s,gp,part:pt}};
+function partOf(s,id){const all=FIG.map(f=>f.id),base=new Set();
+ if(id==='essen')FIG.forEach(f=>{if((s.picks||{})[f.id])base.add(f.id)});
+ else{const p=(s.part||{})[id],x=(s.gp||{})[id]||{};if(p){Object.keys(p).forEach(f=>p[f]&&base.add(f));Object.keys(x).forEach(f=>x[f]&&base.add(f))}else all.forEach(f=>base.add(f))}
+ const o=(s.pov||{})[id]||{};for(const f in o){o[f]?base.add(f):base.delete(f)}return new Set([...base].filter(f=>all.includes(f)))}
+const gPlayed=(s,id)=>id==='essen'?rated(s).length>0:!!(((s.gp||{})[id]&&Object.keys(s.gp[id]).length)||(s.part||{})[id]);
 function gameRank(s,id){let rows;
  if(id==='essen'){const st=rated(s);if(!st.length)return null;const avg={};st.forEach(t=>avg[t.id]=tally(s,t.id).avg);rows=FIG.filter(f=>avg[(s.picks||{})[f.id]]!=null).map(f=>({f:f.id,v:avg[s.picks[f.id]]}))}
- else{const x=(s.gp||{})[id];if(!x||!Object.keys(x).length)return null;rows=FIG.map(f=>({f:f.id,v:x[f.id]||0}))}
- rows.sort((a,b)=>b.v-a.v);rows.forEach(r=>{r.r=1+rows.filter(o=>o.v>r.v).length;r.rp=FIG.length+1-r.r});return rows}
+ else{if(!gPlayed(s,id))return null;const x=(s.gp||{})[id]||{},P=partOf(s,id);rows=FIG.filter(f=>P.has(f.id)).map(f=>({f:f.id,v:x[f.id]||0}))}
+ if(id==='essen'){const P=partOf(s,id);rows=rows.filter(r=>P.has(r.f))}if(!rows.length)return null;
+ rows.sort((a,b)=>b.v-a.v);rows.forEach(r=>{r.r=1+rows.filter(o=>o.v>r.v).length;r.rp=rows.length+1-r.r});return rows}
 const RANKED=['blind','eile','finger','hilo','salat','scopa','zeit','emoji','shit','essen','pong','slf','schaetz','quiz','finto','flip','rahm','tipp','wer','mehr','turm','maze','wwae','croc'];
-function totals(s){const t={};FIG.forEach(f=>t[f.id]={f:f.id,tot:0,by:{}});
- RANKED.forEach(id=>{const w=wOf(s,id),r=gameRank(s,id);if(!w||!r)return;r.forEach(x=>{const p=x.rp*w;t[x.f].by[id]=p;t[x.f].tot+=p})});
- const L=Object.values(t).sort((a,b)=>b.tot-a.tot);L.forEach(x=>x.r=1+L.filter(o=>o.tot>x.tot).length);return L}
+const BONUS=s=>typeof s.bon==='number'?s.bon:2;
+const gScore=(n,r)=>n>1?10*(n-r)/(n-1):5;
+function totals(s){const t={};FIG.forEach(f=>t[f.id]={f:f.id,tot:0,by:{},ws:0,sum:0,n:0,avg:0,bonus:0});
+ RANKED.forEach(id=>{const w=wOf(s,id),r=gameRank(s,id);if(!w||!r)return;const n=r.length;r.forEach(x=>{const T=t[x.f];if(!T)return;const g=gScore(n,x.r);T.by[id]=g;T.sum+=g*w;T.ws+=w;T.n++})});
+ const mx=Math.max(0,...Object.values(t).map(x=>x.ws)),B=BONUS(s);Object.values(t).forEach(x=>{x.avg=x.ws?x.sum/x.ws:0;x.bonus=mx?B*x.ws/mx:0;x.tot=x.ws?x.avg+x.bonus:0});
+ const L=Object.values(t).sort((a,b)=>(b.ws?1:0)-(a.ws?1:0)||b.tot-a.tot);L.forEach(x=>x.r=1+L.filter(o=>(o.ws?1:0)>(x.ws?1:0)||((o.ws?1:0)===(x.ws?1:0)&&o.tot>x.tot)).length);return L}
 const fmtP=n=>String(Math.round(n*10)/10).replace('.',',');
 const podium=list=>{const m={};let r=0,last=null,i=0;for(const x of list){i++;if(x.v!==last){r=i;last=x.v}if(r<=3)m[x.f]=(m[x.f]||0)+(4-r)}return m};
 const pick1=(arr,used)=>{const free=arr.map((_,i)=>i).filter(i=>!(used||[]).includes(i));const pool=free.length?free:arr.map((_,i)=>i);return pool[rnd(pool.length)]};
@@ -771,7 +797,7 @@ function scBody(G,master){const ph=G.phase;let out='';
   if(!master)return out.replace(/<form[\s\S]*?<\/form>/g,'');
   const all=Object.keys((F.res||{}).A||{}).length>=SCF&&(F.rest.length<2||Object.keys((F.res||{}).B||{}).length>=SCF);return out+`<div class="row2">${all?B('scend','Gesamtrangliste zeigen','','huge'):''}${B('scundo','Letzte Runde löschen',null,'ghost')}</div>`}
  const T=scTotal(G);return`<div class="big"><span class="gold">${esc(fn(T[0]))}</span> gewinnt das Scopa-Turnier!</div><ol class="rank">${T.map((f,i)=>`<li><b>${i+1}</b>${esc(fn(f))}</li>`).join('')}</ol>${master?`<div class="row2">${G.booked?'<span class="note">Rangliste eingetragen.</span>':B('scbook','Rangliste eintragen','','huge')}${B('scundo','Zurück zum Final',null,'ghost')}${B('scgo','Neues Turnier',null,'ghost')}</div>`:''}`}
-const HL=[["Höhe Pilatus", 2128, "Höhe Rigi", 1798, "m"], ["Höhe Matterhorn", 4478, "Höhe Eiger", 3967, "m"], ["Einwohner Stadt Luzern", 82000, "Einwohner Stadt Basel", 173000, ""], ["Fläche Vierwaldstättersee", 114, "Fläche Genfersee", 580, "km²"], ["Länge Gotthard-Basistunnel", 57, "Länge Lötschberg-Basistunnel", 35, "km"], ["Gründung der Eidgenossenschaft", 1291, "Gründung des Bundesstaats", 1848, ""], ["Länge Kapellbrücke", 204, "Länge Spreuerbrücke", 80, "m"], ["Alkohol in einem Lagerbier", 5, "Alkohol in einem Glas Rotwein", 13, "%"], ["Länge Fussballfeld", 105, "Länge Eishockeyfeld", 60, "m"], ["Sekunden in einer Stunde", 3600, "Minuten in einer Woche", 10080, ""], ["Knochen im menschlichen Körper", 206, "Zähne eines Erwachsenen", 32, ""], ["Höhe Mount Everest", 8849, "Höhe K2", 8611, "m"], ["Jahr der Mondlandung", 1969, "Jahr des ersten iPhones", 2007, ""], ["Einwohner Stadt Zürich", 440000, "Einwohner Stadt Genf", 205000, ""], ["Fläche der Schweiz", 41285, "Fläche von Bayern", 70550, "km²"], ["Karten in einem Jassspiel", 36, "Karten in einem Pokerspiel", 52, ""], ["Felder auf einem Schachbrett", 64, "Augen auf einem Würfel zusammen", 21, ""], ["Fläche Bodensee", 536, "Fläche Genfersee", 580, "km²"], ["Spieler einer Fussballmannschaft auf dem Feld", 11, "Tage im Februar im Schaltjahr", 29, ""], ["Beine einer Spinne", 8, "Beine eines Insekts", 6, ""], ["Höhe Säntis", 2502, "Höhe Titlis", 3238, "m"], ["Siedepunkt Wasser auf Meereshöhe", 100, "Normale Körpertemperatur", 37, "°C"], ["Spieler beim Jassen am Tisch", 4, "Kegel beim Bowling", 10, ""]];
+const HL=[["Höhe Mount Everest", 8849, "Höhe K2", 8611, "m"], ["Höhe Jungfrau", 4158, "Höhe Mönch", 4107, "m"], ["Fläche Bodensee", 536, "Fläche Genfersee", 580, "km²"], ["Tiefe Vierwaldstättersee", 214, "Tiefe Lago Maggiore", 372, "m"], ["Fläche der Schweiz", 41285, "Fläche von Bayern", 70550, "km²"], ["Fläche Kanton Luzern", 1494, "Fläche Kanton Bern", 5959, "km²"], ["Einwohner Stadt Luzern (ca.)", 83000, "Einwohner Stadt St. Gallen (ca.)", 76000, ""], ["Einwohner Schweiz (ca.)", 9000000, "Einwohner Österreich (ca.)", 9200000, ""], ["Länge Rhein", 1233, "Länge Donau", 2850, "km"], ["Länge Gotthard-Basistunnel", 57, "Länge Eurotunnel unter dem Ärmelkanal", 50, "km"], ["Höhe Eiffelturm", 330, "Höhe Empire State Building bis zum Dach", 381, "m"], ["Jahr der Mondlandung", 1969, "Jahr des Frauenstimmrechts in der Schweiz", 1971, ""], ["Gründung FC Basel", 1893, "Gründung FC Luzern", 1901, ""], ["Erster Walkman von Sony", 1979, "Erste Swatch-Uhr", 1983, ""], ["Gründung von Facebook", 2004, "Gründung von YouTube", 2005, ""], ["Minuten in einer Woche", 10080, "Sekunden an einem Tag", 86400, ""], ["Tasten auf einem Klavier", 88, "Saiten einer Konzertharfe", 47, ""], ["Karten in einem Jassspiel", 36, "Karten in einem Tarotspiel", 78, ""], ["Kalorien in 5 dl Lagerbier (ca.)", 210, "Kalorien in einem Big Mac (ca.)", 500, "kcal"], ["Bier pro Kopf und Jahr in der Schweiz (ca.)", 50, "Bier pro Kopf und Jahr in Tschechien (ca.)", 130, "Liter"], ["Milch, die eine Kuh pro Tag gibt (ca.)", 25, "Wasser, das eine Kuh pro Tag trinkt (ca.)", 80, "Liter"], ["Zähne eines Menschen", 32, "Zähne eines Hundes", 42, ""], ["Herzen eines Tintenfischs (Oktopus)", 3, "Mägen einer Kuh", 4, ""], ["Schlaf pro Tag einer Katze (ca.)", 15, "Schlaf pro Tag eines Koalas (ca.)", 20, "Stunden"], ["Tempo eines Strausses (ca.)", 70, "Tempo eines Geparden (ca.)", 110, "km/h"], ["Gewicht eines Afrikanischen Elefanten (ca.)", 6000, "Gewicht der Zunge eines Blauwals (ca.)", 2700, "kg"], ["Knochen eines Erwachsenen", 206, "Knochen eines Neugeborenen (ca.)", 300, ""], ["Grösse einer Giraffe (ca.)", 5, "Länge des menschlichen Darms (ca.)", 7, "m"], ["Herzschläge eines Menschen pro Tag (ca.)", 100000, "Atemzüge eines Menschen pro Tag (ca.)", 20000, ""], ["Höhe Pilatus", 2128, "Höhe Rigi", 1798, "m"]];
 const SAL=["FÖRSTER", "TANNENBAUM", "SILVESTER", "RACLETTE", "FONDUE", "CHAMPAGNER", "FEUERWERK", "KAPELLBRÜCKE", "PILATUS", "HOLZFÄLLER", "EICHHÖRNCHEN", "BIERDECKEL", "KROKODIL", "NEUJAHR", "MITTERNACHT", "SCHNAPS", "LUZERN", "SCHOKOLADE", "ALPHORN", "KUHGLOCKE", "WALDHÜTTE", "HIRSCH", "LAGERFEUER", "KOCHLÖFFEL", "RÖSTI", "GLÜHWEIN", "RAKETE", "KONFETTI", "BLEIGIESSEN", "VIERWALDSTÄTTERSEE"];
 const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,"'");
 const mixWord=w=>{const a=[...w];for(let t=0;t<20;t++){const m=shuffle(a).join('');if(m!==w)return m}return a.reverse().join('')};
@@ -877,13 +903,16 @@ function gamesHub(s){
  const tiles=GAMES.filter(g=>!(s.hide||{})[g.id]).map(g=>`<div class="tile htile${played(g.id)?' done':''}"><div class="th"><h3>${played(g.id)?'✓ ':''}${esc(g.n)}</h3><span class="tb">${gRate(s,g.id)?`<span class="grs">${fmtR(gRate(s,g.id))}</span>`:''}${(s.nocount||{})[g.id]?'<span class="wbadge off">zählt nicht</span>':''}<span class="wbadge${wOf(s,g.id)?'':' off'}">${fmtW(wOf(s,g.id))}</span>${durB(DUR[g.id])}</span></div>${mini(g.id)}<div class="grow"></div>${B('gopen',played(g.id)?'Nochmals':'Spielen',g.id,played(g.id)?'ghost':'')}</div>`).join('');
  const tg=new Date(endAtOf(s));
  return`<div class="hubtop"><div class="hubh">Zentrale</div><div class="cdwrap"><span class="cdl">bis ${hhmm(endAtOf(s))} Uhr</span><span class="cdown" data-to="${tg.getTime()}">--:--:--</span></div></div><div class="hub">${SHOW_ESSEN&&!(s.hide||{}).essen?ess:''}${tiles}</div>`}
+function wertExplain(s){const B=BONUS(s);return`<div class="wexp"><b>So wird gerechnet</b><ol><li><b>Pro Spiel</b> zählt nur, wer mitgespielt hat. Der Beste bekommt 10 Punkte, der Letzte 0, die anderen gleichmässig dazwischen. Bei 4 Spielern: 10 · 6,7 · 3,3 · 0. Bei Gleichstand gibt es gleich viele Punkte. Wer ein Spiel allein spielt, bekommt 5.</li><li><b>Ø Durchschnitt</b> über alle Spiele, bei denen man dabei war. Jedes Spiel zählt mit seiner Gewichtung, ×2 also doppelt so viel wie ×1. Wer bei einem Spiel nicht mitmacht, wird dadurch nicht schlechter.</li><li><b>Fleissbonus</b> bis +${fmtP(B)}: Wer die meisten Spiele gemacht hat (nach Gewichtung), bekommt die vollen +${fmtP(B)}. Die anderen bekommen anteilig weniger, wer halb so viel gespielt hat, also +${fmtP(B/2)}.</li><li><b>Total</b> = Ø + Fleissbonus.</li></ol></div>`}
+function wertTable(s,full){const T=totals(s),cols=full?RANKED.filter(id=>wOf(s,id)&&gameRank(s,id)):[],nm=id=>id==='essen'?'Essen':gname(id),mx=Math.max(0,...T.map(x=>x.ws));
+ return`<div class="slft wtab"><table><tr><th>Platz</th><th></th><th>Spiele</th>${cols.map(id=>`<th>${esc(nm(id))}<br><span class="wbadge">${fmtW(wOf(s,id))}</span></th>`).join('')}<th>Ø</th><th>Fleiss</th><th>Total</th></tr>
+ ${T.map(x=>`<tr><td><b>${x.ws?x.r:'–'}</b></td><td><b>${esc(fn(x.f))}</b></td><td>${x.n}${mx?` <small>(${Math.round(x.ws/mx*100)} %)</small>`:''}</td>${cols.map(id=>`<td>${x.by[id]!=null?fmtP(x.by[id]):'–'}</td>`).join('')}<td>${x.ws?fmtP(x.avg):'–'}</td><td>+${fmtP(x.bonus)}</td><td><b class="gold">${x.ws?fmtP(x.tot):'–'}</b></td></tr>`).join('')}</table></div>`}
 function totalBody(s){
  if(!s.revealed)return`<div class="ghead">${B('gclose','‹ Zentrale',null,'ghost')}<div class="big gold">Gesamtrangliste</div><span></span></div><p class="lead">Noch geheim. Sie wird am Schluss verkündet.</p>`;
  const T=totals(s),cols=RANKED.filter(id=>wOf(s,id)&&gameRank(s,id)),nm=id=>id==='essen'?'Essen':gname(id);
  return`<div class="ghead">${B('gclose','‹ Zentrale',null,'ghost')}<div class="big gold">Gesamtrangliste</div><span></span></div>
- <p class="note">Pro Spiel gibt es Rangpunkte: Platz 1 = ${NP()}, Platz 2 = ${NP()-1} … Platz ${NP()} = 1. Diese werden mit der Gewichtung multipliziert und zusammengezählt. Gewichtung ändern: Einstellungen.</p>
- <div class="slft"><table><tr><th>Platz</th><th></th>${cols.map(id=>`<th>${esc(nm(id))}<br><span class="wbadge">${fmtW(wOf(s,id))}</span></th>`).join('')}<th>Total</th></tr>
- ${T.map(x=>`<tr><td><b>${x.r}</b></td><td><b>${esc(fn(x.f))}</b></td>${cols.map(id=>`<td>${x.by[id]!=null?fmtP(x.by[id]):'–'}</td>`).join('')}<td><b class="gold">${fmtP(x.tot)}</b></td></tr>`).join('')}</table></div>
+ ${wertExplain(s)}
+ ${wertTable(s,true)}
  <div class="wlist">${RANKED.map(id=>`<span>${esc(nm(id))} <b>${fmtW(wOf(s,id))}</b></span>`).join('')}<span>Flaschendrehen, Glücksrad <b>nur Spass</b></span></div>${(()=>{const L=GAMES.map(g=>({g,r:gRate(s,g.id)})).filter(x=>x.r).sort((a,b)=>b.r.avg-a.r.avg);return L.length?`<h3 class="hith">Spiele-Hitparade</h3><ol class="rank hit">${L.map((x,i)=>`<li><b>${i+1}</b>${esc(x.g.n)}<span style="margin-left:auto">${fmtR(x.r)} <small>(${x.r.n})</small></span></li>`).join('')}</ol>`:''})()}`}
 function gameBody(s){
  const g=s.g,rk=gameRank(s,g.id),head=`<div class="ghead">${B('gclose','‹ Zentrale',null,'ghost')}<div class="big gold">${esc(gname(g.id))}</div><span class="wbadge">${wOf(s,g.id)?'zählt '+fmtW(wOf(s,g.id)):'nur zum Spass'}</span></div>${rk?`<div class="rkline">Rangliste: ${rk.slice(0,5).map(x=>`<span><b>${x.r}.</b> ${esc(fn(x.f))} <em>${fmtP(x.v)}</em></span>`).join('')}</div>`:''}`;
@@ -968,11 +997,11 @@ function gameBody(s){
    const a=ansOf(s,g.k);if(!g.done){b=`<div class="big">Schnellster Finger</div><div class="live">Fertig: <b>${Object.keys(a).length} von ${NP()}</b></div><div class="chips">${FIG.map(f=>`<span class="chip${a[f.id]?' on':''}">${esc(f.n)}</span>`).join('')}</div><p class="note">Ohne Handy: Einstellungen › Sicht eines Spielers testen.</p><div class="row2">${B('fgend','Auswerten','','huge')}${B('fgx','Abbrechen',null,'ghost')}</div>`;break}
    const r=FIG.filter(f=>a[f.id]).map(f=>({f:f.id,ms:a[f.id].fs?null:a[f.id].ms})).sort((x,y)=>(x.ms??1e9)-(y.ms??1e9));
    b=`<div class="big">${r[0]&&r[0].ms!=null?`<span class="gold">${esc(fn(r[0].f))}</span> ist der Schnellste!`:'Niemand war gültig.'}</div><ol class="rank">${r.map((x,i)=>`<li><b>${i+1}</b>${esc(fn(x.f))}<span style="margin-left:auto">${x.ms!=null?x.ms+' ms':'Fehlstart'}</span></li>`).join('')}</ol>${(()=>{const T=g.tot||{},tr=FIG.filter(f=>T[f.id]).sort((x,y)=>T[y.id]-T[x.id]);return tr.length?`<div class="lead">Punkte nach ${g.rd||1} von ${FGR} Runden: ${tr.map(f=>`<b>${esc(f.n)}</b> ${T[f.id]}`).join(' · ')}</div>`:''})()}${(g.rd||1)<FGR?B('fggo','Runde '+((g.rd||1)+1)+' von '+FGR+' starten','','huge'):`<div class="big gold">Alle ${FGR} Runden gespielt!</div>`+B('fggo','Neue Serie starten',null,'ghost')}`;break}
-  case'hilo':{if(!g.k){b=`<p class="lead">${esc(GINTRO.hilo)}</p><p class="lead">Die erste Zahl steht da, die zweite ist versteckt. Alle tippen am Handy, ob sie höher oder tiefer ist. Jede richtige Antwort gibt 1 Punkt.</p>${B('hlq','Erste Frage','','huge')}`;break}
+  case'hilo':{if(!g.k){b=`<p class="lead">${esc(GINTRO.hilo)}</p><p class="lead">Die erste Zahl steht da, die zweite ist versteckt. Alle tippen am Handy, ob sie mehr oder weniger ist. Jede richtige Antwort gibt 1 Punkt.</p>${B('hlq','Erste Frage','','huge')}`;break}
    const q=HL[g.qi],a=ansOf(s,g.k),up=q[3]>q[1];
-   b=`<div class="lead">Frage ${(g.used||[]).length} von 10</div><div class="hlbox"><div><div class="lead">${esc(q[0])}</div><div class="big gold">${fmtN(q[1])} ${esc(q[4])}</div></div><div class="hlvs">vs.</div><div><div class="lead">${esc(q[2])}</div><div class="big ${g.open?'':'gold'}">${g.open?'?':fmtN(q[3])+' '+esc(q[4])}</div></div></div>`;
+   b=`<div class="hlbox"><div><div class="lead">${esc(q[0])}</div><div class="big gold">${fmtN(q[1])} ${esc(q[4])}</div></div><div class="hlvs">vs.</div><div><div class="lead">${esc(q[2])}</div><div class="big ${g.open?'':'gold'}">${g.open?'?':fmtN(q[3])+' '+esc(q[4])}</div></div></div>${g.open?`<div class="hlq">Ist «${esc(q[2])}» <b>mehr ⬆</b> oder <b>weniger ⬇</b> als ${fmtN(q[1])} ${esc(q[4])}?</div>`:''}`;
    if(g.open)b+=`<div class="live">Geantwortet: <b>${Object.keys(a).length} von ${NP()}</b></div><div class="chips">${FIG.map(f=>`<span class="chip${a[f.id]?' on':''}">${esc(f.n)}</span>`).join('')}</div><p class="note">Ohne Handy: Einstellungen › Sicht eines Spielers testen.</p>${B('hlreveal','Auflösen','','huge')}`;
-   else{const ok=FIG.filter(f=>a[f.id]===(up?'hi':'lo'));b+=`<div class="big">${up?'Höher! ⬆':'Tiefer! ⬇'}</div><p class="lead">${ok.length?'Richtig: '+esc(ok.map(f=>fn(f.id)).join(', ')):'Niemand lag richtig.'}</p>${(g.used||[]).length>=10?`<span class="lead">10 Fragen gespielt.</span>${B('hlreset','Neue Runde',null,'ghost')}`:B('hlq',`Nächste Frage (${(g.used||[]).length+1} von 10)`,'','huge')}`}
+   else{const ok=FIG.filter(f=>a[f.id]===(up?'hi':'lo'));b+=`<div class="big">${up?'Mehr! ⬆':'Weniger! ⬇'}</div><p class="lead">${ok.length?'Richtig: '+esc(ok.map(f=>fn(f.id)).join(', ')):'Niemand lag richtig.'}</p>${(g.used||[]).length>=10?`<span class="lead">10 Fragen gespielt.</span>${B('hlreset','Neue Runde',null,'ghost')}`:B('hlq',`Nächste Frage (${(g.used||[]).length+1} von 10)`,'','huge')}`}
    break}
   case'salat':{if(!g.k){b=`<p class="lead">${esc(GINTRO.salat)}</p><p class="lead">Das Wort steht durcheinander auf dem iPad und den Handys. Richtig am Handy eintippen gibt 2 Punkte, der Schnellste holt 1 extra. Falsch? Einfach nochmals.</p>${B('saq','Erstes Wort','','huge')}`;break}
    const w=SAL[g.qi],a=ansOf(s,g.k),ok=Object.keys(a).filter(f=>a[f]&&a[f].ok).sort((x,y)=>a[x].t-a[y].t);
@@ -1055,9 +1084,10 @@ function gamePhone(s,me){
    if(a)return a.fs?`<div class="big">Fehlstart! 😬</div><p class="lead">Zu früh getippt. Nächste Runde klappt es.</p>`:`<div class="big">${a.ms} ms</div><p class="lead">Warte auf die Auswertung.</p>`;
    const F=window.__FG;if(F&&F.k===g.k&&F.me===me)return F.st==='go'?`<button class="fgbtn go" data-a="fgtap">JETZT!</button>`:`<button class="fgbtn wait" data-a="fgtap">Warten …</button>`;
    return`<p class="lead">Tippe auf Bereit. Wenn es grün wird: sofort tippen!</p><button class="rplus tbig" data-a="fgready">BEREIT</button>`}
-  case'hilo':{const q=HL[g.qi],a=ansOf(s,g.k)[me],up=q[3]>q[1];const head=`<div class="lead">${esc(q[0])}</div><div class="big gold">${fmtN(q[1])} ${esc(q[4])}</div><div class="lead">${esc(q[2])}</div>`;
-   if(!g.open)return head+`<div class="big">${fmtN(q[3])} ${esc(q[4])}</div><div class="big">${a===(up?'hi':'lo')?'Richtig! ✓':a?'Leider falsch':'Nicht geantwortet'}</div>`;
-   return head+`<div class="big">?</div><div class="row2"><button class="rplus${a==='hi'?' on':''}" data-a="hlans" data-v="hi">⬆ Höher</button><button class="rplus${a==='lo'?' on':''}" data-a="hlans" data-v="lo">⬇ Tiefer</button></div>${a?'<p class="note">Du kannst bis zur Auflösung noch wechseln.</p>':''}`}
+  case'hilo':{const q=HL[g.qi],a=ansOf(s,g.k)[me],up=q[3]>q[1],u=q[4]?' '+esc(q[4]):'',kn=fmtN(q[1])+u;
+   const known=`<div class="hlc"><div class="hll">Bekannt</div><div class="hlt">${esc(q[0])}</div><div class="hlv gold">${kn}</div></div>`;
+   if(!g.open){const ok=a===(up?'hi':'lo');return known+`<div class="hlc ${a?(ok?'ok':'bad'):''}"><div class="hll">Gesucht</div><div class="hlt">${esc(q[2])}</div><div class="hlv">${fmtN(q[3])}${u} <span class="hlarr">${up?'⬆ mehr':'⬇ weniger'}</span></div></div><div class="big">${ok?'Richtig! ✓':a?'Leider falsch':'Nicht geantwortet'}</div>`}
+   return known+`<div class="hlc ask"><div class="hll">Gesucht</div><div class="hlt">${esc(q[2])}</div><div class="hlv">?</div></div><div class="hlq">Ist «${esc(q[2])}» mehr oder weniger als <b>${kn}</b>?</div><div class="hlbtns"><button class="${a==='hi'?'on':''}" data-a="hlans" data-v="hi"><b>⬆ Mehr</b><small>als ${kn}</small></button><button class="${a==='lo'?'on':''}" data-a="hlans" data-v="lo"><b>⬇ Weniger</b><small>als ${kn}</small></button></div>${a?`<p class="note">Deine Wahl: <b>${a==='hi'?'Mehr':'Weniger'}</b>. Bis zur Auflösung kannst du noch wechseln.</p>`:''}`}
   case'salat':{const w=SAL[g.qi],a=ansOf(s,g.k);if(!g.open){const ok=Object.keys(a).filter(f=>a[f]&&a[f].ok).sort((x,y)=>a[x].t-a[y].t);return`<div class="big gold">${esc(w)}</div><ul class="plist">${ok.map((f,i)=>`<li class="${f===me?'right':''}"><span>${i+1}. ${esc(fn(f))}</span></li>`).join('')||'<li><span>Niemand hat es gelöst.</span></li>'}</ul>`}
    const sw=`<div class="salw sm">${[...g.mix].map(ch=>`<span>${esc(ch)}</span>`).join('')}</div>`;if(a[me]&&a[me].ok)return sw+`<div class="big">Richtig! ✓</div><p class="lead">Warte auf die Auflösung.</p>`;
    return sw+`<form data-f="sal" class="cform"><input id="salin" autocomplete="off" autocapitalize="characters" placeholder="Lösungswort" aria-label="Lösungswort"><button>Prüfen</button></form>`}
@@ -1199,7 +1229,7 @@ let REVEAL=false;
 async function revealStart(c){if(REVEAL)return;REVEAL=true;const s=c.store.get();syncFig(s);const T=totals(s);try{await c.store.set({...c.store.get(),revealed:Date.now()})}catch(e){}
  const ov=document.createElement('div');ov.className='revov rev2';ov.innerHTML=`<div class="revbox"><div class="revt">Die Rangliste des Abends</div><div class="revstage"></div><div class="revlist"></div><button class="ghost revclose" style="display:none">Schliessen</button></div>`;
  document.body.appendChild(ov);const st=ov.querySelector('.revstage'),li=ov.querySelector('.revlist');ensureCtx();
- const order=[...T].reverse();let i=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const TT=T.some(x=>x.ws)?T.filter(x=>x.ws):T,order=[...TT].reverse();let i=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
  say(REVTXT.intro,'rev_intro');await wait(5200);
  const ORD=['','ersten','zweiten','dritten','vierten','fünften','sechsten','siebten','achten'];
  for(const x of order){const first=i===order.length-1;
@@ -1284,7 +1314,7 @@ function proxyView(s,c){const t=c.proxyC,v=(s.votes||{})[t]||{};
 function settingsView(s,c){
  if(c.recmode)return recView(s,c);
  if(c.peek){const f=c.peek;return`<div class="overlay"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Sicht: ${esc(fn(f))}</h2>${B('peekback','Zurück',null,'ghost')}</div><div class="preview phone">${phoneView(s,{code:s.codes[f]})}</div></div></div>`}
- const TABS=[['vor','1 · Vorbereiten'],['stimme','2 · Stimme'],['spiel','3 · Während dem Spiel'],['schluss','4 · Schluss'],['system','5 · System']];
+ const TABS=[['vor','1 · Vorbereiten'],['stimme','2 · Stimme'],['spiel','3 · Während dem Spiel'],['wert','4 · Wertung'],['schluss','5 · Schluss'],['system','6 · System']];
  const tab=c.stab||(['start','call','welcome'].includes(s.phase)?'vor':'spiel');
  const ver=esc(((document.querySelector('meta[name=app-version]')||{}).content||'').replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$3.$2. $4:$5'));
  const sec=(t,note,body)=>`<section class="scard"><h3>${t}</h3>${note?`<p class="note">${note}</p>`:''}${body}</section>`;
@@ -1294,6 +1324,10 @@ function settingsView(s,c){
   sec('Wer spielt heute mit?',`Tippe auf einen Namen, um ihn ein- oder auszuschalten. Mindestens vier. Wer sich mit seinem Code einloggt, ist automatisch dabei. ${FIG.length} von ${ALLFIG.length} aktiv.`,`<div class="grid">${ALLFIG.map(f=>{const on=!(s.off||{})[f.id];return B('toggleoff',(on?'✓ ':'✕ ')+f.n,f.id,on?'':'ghost')}).join('')}</div>${SHOW_ESSEN&&MODE!=='silvester'?`<p class="note">Teamgrössen bei ${FIG.length}: ${TEAMS.map(t=>t.n+' '+t.size).join(', ')}.</p>`:''}`)+
   sec('Anderen Link verwenden','Nur nötig, wenn die Handys eine andere Adresse öffnen sollen. QR-Code und Codes stehen immer ganz oben.',`<form data-f="applink" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="applinkin" type="text" inputmode="url" autocapitalize="off" autocomplete="off" value="${esc(s.applink||'')}" placeholder="${APP_URL}" aria-label="Link zur App" ${inp}><button>Speichern</button></form><p class="note">Leer lassen = Standard-Link.</p>`)+
    sec('Spiel wechseln','Jedes Spiel hat eigene Spieler, Codes, Texte und Aufnahmen.',`<a class="btnlink" href="${OTHER.href}">${esc(OTHER.label)}</a>`);
+ if(tab==='wert'){const pl=RANKED.filter(id=>gPlayed(s,id)),nm=id=>id==='essen'?'Essen':gname(id);body=
+   sec('Aktueller Stand','Nur für dich sichtbar. Die Gäste sehen die Gesamtrangliste erst bei der Verkündigung. Die Zahlen unter den Spielen sind die Punkte pro Spiel (0 bis 10).',wertTable(s,true)+wertExplain(s))+
+   sec('Fleissbonus','Wie stark wird belohnt, wer viele Spiele mitmacht? Den vollen Bonus bekommt, wer am meisten gespielt hat, die anderen anteilig.',`<div class="grid">${[0,1,2,3].map(v=>B('bonset',v?'bis +'+v+' Punkte':'kein Bonus',String(v),BONUS(s)===v?'':'ghost')).join('')}</div>`)+
+   sec('Wer hat mitgespielt?','Die App merkt sich, wer bei einem Spiel geantwortet oder mitgespielt hat. Stimmt etwas nicht, tippe auf einen Namen: ✓ zählt mit, ✕ ist bei diesem Spiel ausgeschlossen.',pl.length?pl.map(id=>{const P=partOf(s,id),r=gameRank(s,id)||[],n=r.length;return`<div class="ptrow"><div class="pth"><b>${esc(nm(id))}</b> <span class="wbadge">${wOf(s,id)?fmtW(wOf(s,id)):'zählt nicht'}</span> <small>${P.size} dabei</small></div><div class="ptchips">${FIG.map(f=>{const on=P.has(f.id),x=r.find(y=>y.f===f.id);return`<button data-a="ptog" data-v="${id}|${f.id}" class="ptc${on?' on':''}">${on?'✓':'✕'} ${esc(f.n)}${on&&x?` <i>${fmtP(gScore(n,x.r))}</i>`:''}</button>`}).join('')}</div></div>`}).join(''):'<p class="note">Noch kein Spiel gewertet.</p>')}
  if(tab==='stimme')body=
   sec('Welche Stimme spricht?',`«Meine Aufnahmen» spielt deine eingelesenen Texte ab. Fehlt ein Text, springt die Computerstimme ein. ${Object.keys(RECS).length} Texte sind aufgenommen.`,`<div class="grid">${[['rec','Meine Aufnahmen'],['f','Computerstimme (Mann)'],...devVoices().map(v=>['d:'+v.name,v.name+(MALE.test(v.name)?' (Mann)':'')])].map(([k,n])=>B('voice',(k===VOICE?'✓ ':'')+n,k,k===VOICE?'':'ghost')).join('')}</div>`)+
   sec('Texte selbst einsprechen','Öffne den Aufnahme-Modus und lies die Texte ein. Beim ersten Mal fragt das iPad nach dem Mikrofon.',B('recmode','🎙️ Aufnahme-Modus öffnen','','huge'))+
@@ -1461,6 +1495,8 @@ async function act(c,a,v,asFig){
    await put(n);c.last='';render(c);return toast(fn(v)+(isOff?' ist deaktiviert':' ist wieder dabei'))}
   case'revnow':c.settings=false;c.last='';render(c);ensureCtx();sound=true;REVEAL=false;return revealStart(c);
   case'endpick':{const w=(c.el.querySelector(c.settings?'.panel .endw':'.stage .endw'));if(w){w.querySelector('.endt').value=v;w.querySelectorAll('.wbtn').forEach(x=>x.classList.toggle('on',x.dataset.v===v))}return}
+  case'ptog':{const [id,f]=String(v).split('|');if(!id||!f)return;const P=partOf(s,id),pov={...(s.pov||{})},x={...(pov[id]||{})};x[f]=!P.has(f);pov[id]=x;await put({...s,pov});c.last='';return render(c)}
+  case'bonset':{await put({...s,bon:+v});c.last='';return render(c)}
   case'endset':{const h=c.el.querySelector(c.settings?'.panel .endt':'.stage .endt')?.value;if(!/^\d\d:\d\d/.test(h||''))return toast('Bitte eine Uhrzeit wählen');const at=zeitZu(h.slice(0,5));c.saidHub='hub'+(s.hubAt||0);await put({...s,endAt:at,endSet:true});c.last='';render(c);return toast('Rangverkündung um '+hhmm(at)+' Uhr')}
   case'endadj':{await put({...s,endAt:endAtOf(s)+(+v)*60000});c.last='';render(c);return toast('Schluss um '+hhmm(endAtOf(s)+(+v)*60000)+' Uhr')}
   case'end1':{await put({...s,endAt:next1am()});c.last='';render(c);return toast('Schluss um 01:00 Uhr')}
