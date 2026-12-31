@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head>
+<head><meta name="app-version" content="202612310104">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -19,7 +19,7 @@ button.wine{background:var(--wine);color:var(--foam)}
 button:disabled{opacity:.35;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+.updbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9999;background:#f3b33d;color:#1a0f08;font:700 16px Inter,system-ui;padding:10px 12px 10px 18px;border-radius:999px;box-shadow:0 8px 30px #0008;display:flex;gap:12px;align-items:center}.updbar button{background:#1a0f08;color:#f3b33d;border:0;border-radius:999px;padding:8px 14px;font:700 15px Inter,system-ui}</style>
 </head>
 <body>
 <style>
@@ -1037,7 +1037,7 @@ function proxyView(s,c){const t=c.proxyC,v=(s.votes||{})[t]||{};
 function settingsView(s,c){
  if(c.recmode)return recView(s,c);
  if(c.peek){const f=c.peek;return`<div class="overlay"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Sicht: ${esc(fn(f))}</h2>${B('peekback','Zurück',null,'ghost')}</div><div class="preview phone">${phoneView(s,{code:s.codes[f]})}</div></div></div>`}
- return`<div class="overlay"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Einstellungen</h2>${B('close','Schliessen',null,'ghost')}</div>
+ return`<div class="overlay"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Einstellungen <small style="font:500 13px Inter;opacity:.6">Version ${esc(((document.querySelector('meta[name=app-version]')||{}).content||'').replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)$/,'$3.$2. $4:$5'))}</small></h2>${B('close','Schliessen',null,'ghost')}</div>
  <div><h3 style="font:700 17px Inter">Mitspieler heute</h3><p class="note">Wer nicht kommt, wird hier deaktiviert. Alle Spiele, Teams und Ranglisten richten sich dann nach den Aktiven. Mindestens vier, für die vier Gänge. ${FIG.length} von ${ALLFIG.length} aktiv.</p><div class="grid">${ALLFIG.map(f=>{const on=!(s.off||{})[f.id];return B('toggleoff',(on?'✓ ':'✕ ')+f.n,f.id,on?'':'ghost')}).join('')}</div><p class="note">Teamgrössen bei ${FIG.length}: ${TEAMS.map(t=>t.n+' '+t.size).join(', ')}.</p></div>
  <div><h3 style="font:700 17px Inter">Schluss und Rangverkündung</h3><p class="note">Der Countdown in der Zentrale läuft bis <b>${hhmm(endAtOf(s))} Uhr</b>. Dann ertönt ein Alarm. Ohne Snooze innert 2 Minuten verkündet der Förster die Gesamtrangliste von hinten nach vorne. Bis dahin bleibt sie geheim. ${s.revealed?'Die Rangliste ist bereits verkündet.':''}</p>
  <div class="grid">${B('revnow','Rangverkündung jetzt starten',null,'wine')}${B('endadj','Schluss −30 Min.','-30','ghost')}${B('endadj','Schluss +30 Min.','30','ghost')}${B('end1','Schluss auf 01:00',null,'ghost')}${s.revealed?B('revhide','Rangliste wieder verstecken',null,'ghost'):''}</div></div>
@@ -1332,6 +1332,9 @@ async function go(){
 }
 go();
 }
+
+function checkUpdate(){try{if(!/^https?:/.test(location.protocol)||!/github\.io/.test(location.host))return;const cur=(document.querySelector('meta[name=app-version]')||{}).content;fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/name="app-version" content="([^"]+)"/);if(m&&cur&&m[1]!==cur&&!document.querySelector('.updbar')){const d=document.createElement('div');d.className='updbar';d.innerHTML='Neue Version verfügbar <button>Jetzt laden</button>';d.querySelector('button').onclick=()=>{location.replace(location.pathname+'?v='+m[1])};document.body.appendChild(d)}}).catch(()=>{})}catch(e){}}
+setTimeout(checkUpdate,3000);setInterval(checkUpdate,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 </script>
 </body>
 </html>
