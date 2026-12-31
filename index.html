@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612310139">
+<head><meta name="app-version" content="202612310144">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -507,13 +507,22 @@ let PITCH=.86;
 async function recBuffer(k){const r=RECS[k];if(!r)return null;const c=bufCache.get(k);if(c&&c.at===r.at)return c.buf;const ctx=ensureCtx();if(!ctx)return null;
  const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
  const buf=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(u.buffer,res,rej);p&&p.then&&p.then(res,rej)});try{let pk=0;for(let ch=0;ch<buf.numberOfChannels;ch++){const d=buf.getChannelData(ch);for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}}const gn=pk>0.001?Math.min(12,0.95/pk):1;if(gn>1.05)for(let ch=0;ch<buf.numberOfChannels;ch++){const d=buf.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]*=gn}}catch(e){}bufCache.set(k,{at:r.at,buf});return buf}
-function stopRec(){window.__recPlaying=false;try{recSrc&&recSrc.stop()}catch(e){}recSrc=null}
-async function playRec(k,t){const id=++SAYID;const ctx=ensureCtx();if(!ctx)return fallbackSpeak(t);stopRec();try{player.pause();speechSynthesis.cancel()}catch(e){}
- try{const buf=await recBuffer(k);if(!buf||id!==SAYID)return;stopRec();const s=ctx.createBufferSource();s.buffer=buf;s.playbackRate.value=PITCH;
+function stopRec(){window.__recPlaying=false;try{if(recSrc){if(recSrc.stop)recSrc.stop();else recSrc.pause()}}catch(e){}recSrc=null}
+const recUrls=new Map();let recEl=null,recNode=null;
+function recUrl(k){const r=RECS[k];if(!r)return null;const c=recUrls.get(k);if(c&&c.at===r.at)return c.u;if(c)try{URL.revokeObjectURL(c.u)}catch(e){}
+ const bin=atob(r.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const u=URL.createObjectURL(new Blob([u8],{type:r.mime||'audio/mp4'}));recUrls.set(k,{at:r.at,u});return u}
+function recChain(){if(recEl)return;recEl=new Audio();recEl.preload='auto';try{recEl.setAttribute('playsinline','');recEl.playsInline=true}catch(e){}
+ const ctx=ensureCtx();if(!ctx)return;try{recNode=ctx.createMediaElementSource(recEl);
   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;const g=ctx.createGain();g.gain.value=1.1;
   const d=ctx.createDelay(1);d.delayTime.value=.085;const fb=ctx.createGain();fb.gain.value=.22;const wet=ctx.createGain();wet.gain.value=.22;
-  const cp=ctx.createDynamicsCompressor();cp.threshold.value=-20;cp.knee.value=8;cp.ratio.value=4;cp.attack.value=.005;cp.release.value=.2;const mg=ctx.createGain();mg.gain.value=1.6;cp.connect(mg);mg.connect(ctx.destination);s.connect(lp);lp.connect(g);g.connect(cp);lp.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(cp);
-  window.__recPlaying=true;s.onended=()=>{if(recSrc===s||!recSrc){window.__recPlaying=false;setTimeout(()=>{window.__rr&&window.__rr()},50)}};s.start();recSrc=s}catch(e){console.warn('rec',e);toast('Aufnahme nicht abspielbar');fallbackSpeak(t)}}
+  const cp=ctx.createDynamicsCompressor();cp.threshold.value=-24;cp.knee.value=8;cp.ratio.value=5;cp.attack.value=.005;cp.release.value=.2;const mg=ctx.createGain();mg.gain.value=2.6;
+  cp.connect(mg);mg.connect(ctx.destination);recNode.connect(lp);lp.connect(g);g.connect(cp);lp.connect(d);d.connect(fb);fb.connect(d);d.connect(wet);wet.connect(cp)}catch(e){console.warn('chain',e);recNode=null}}
+async function playRec(k,t){const id=++SAYID;stopRec();try{player.pause();speechSynthesis.cancel()}catch(e){}
+ const u=recUrl(k);if(!u)return fallbackSpeak(t);recChain();const ctx=ensureCtx();try{if(ctx&&ctx.state!=='running')await ctx.resume()}catch(e){}if(id!==SAYID)return;
+ const el=recEl;el.onended=null;el.src=u;try{el.preservesPitch=false;el.webkitPreservesPitch=false;el.mozPreservesPitch=false}catch(e){}el.defaultPlaybackRate=PITCH;el.playbackRate=PITCH;el.volume=1;
+ el.onended=()=>{if(recSrc===el){window.__recPlaying=false;setTimeout(()=>{window.__rr&&window.__rr()},50)}};
+ window.__recPlaying=true;recSrc=el;try{el.currentTime=0}catch(e){}
+ try{await el.play();try{el.playbackRate=PITCH}catch(e){}}catch(e){window.__recPlaying=false;console.warn('rec',e);if(e&&e.name==='AbortError')return;toast('Aufnahme nicht abspielbar');fallbackSpeak(t)}}
 function stopVoice(){stopRec();try{player.pause()}catch(e){}try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function say(t,ak){if(!sound||!t)return;++SAYID;
  if(VOICE==='rec'&&ak&&RECS[ak])return playRec(ak,t);
