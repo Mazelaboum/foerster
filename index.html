@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612310133">
+<head><meta name="app-version" content="202612310138">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1156,9 +1156,9 @@ async function recStart(c,k){
   const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.readAsDataURL(blob)});
   if(b64.length>950000)return toast('Zu lang, bitte kürzer sprechen');
   try{await c.store.setRec(key,{k:key,mime:blob.type,b64,at:Date.now()});toast('Gespeichert');sound=true;try{if(actx&&actx.state!=='running')await actx.resume()}catch(e){}setTimeout(()=>playRec(key,''),600)}catch(e){console.warn(e);toast('Speichern hat nicht geklappt')}};
- try{mrec.start(250)}catch(e){mrec.start()}recTimer=setTimeout(()=>{try{mrec&&mrec.stop()}catch(e){}},90000);c.last='';render(c);
+ mrec.start();recTimer=setTimeout(()=>{try{mrec&&mrec.stop()}catch(e){}},90000);c.last='';render(c);
 }
-function recStop(){if(!mrec||mrec.state==='inactive'||window.__recStopping)return;window.__recStopping=true;const m=mrec;setTimeout(()=>{try{m.state!=='inactive'&&m.requestData()}catch(e){}try{m.state!=='inactive'&&m.stop()}catch(e){}},800)}
+function recStop(){if(!mrec||mrec.state==='inactive'||window.__recStopping)return;window.__recStopping=true;const m=mrec;setTimeout(()=>{try{m.state!=='inactive'&&m.stop()}catch(e){}},800)}
 function recView(s,c){
  const L=recList(),all=L.flatMap(g=>g[1]),done=all.filter(([k])=>RECS[k]).length;
  return`<div class="overlay"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Aufnahme-Modus</h2>${B('recback','Zurück',null,'ghost')}</div>
