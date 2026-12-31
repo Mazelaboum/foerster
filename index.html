@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612311034">
+<head><meta name="app-version" content="202612311038">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1270,7 +1270,7 @@ function recView(s,c){
  <div class="rbtns">${B('recexport','Alle Aufnahmen exportieren',null,'ghost')}<label class="filebtn">Aufnahmen importieren<input type="file" id="recimport" accept=".json,application/json" hidden></label></div>
  <p class="note">Exportieren lädt die Datei «aufnahmen.json» herunter. Legst du sie im GitHub-Ordner neben index.html, sind die Aufnahmen fest eingebaut und klingen auf jedem Gerät.</p>
  <p class="note">${done} von ${all.length} Texten aufgenommen. Sprich ruhig und langsam, etwa 20 cm vom iPad. «Anhören» spielt die Aufnahme verfremdet ab, so wie am Abend. Was fehlt, spricht die Computerstimme.</p>
- ${L.map(([g,items])=>`<h3 style="font:700 17px Inter;margin:8px 0 0">${esc(g)}</h3>${items.map(([k,t])=>{const live=recKey===k,has=!!RECS[k];return`<div class="recrow${live?' live':''}"><div class="rtext">${esc(t)}</div><div class="rbtns">${live?(window.__recStopping?'<span class="note">Speichert …</span>':window.__recReady?B('recstop','Stopp',k,'wine')+'<span class="note" style="color:#f3b33d">● Jetzt sprechen <b id="rectime">0,0 s</b></span><span class="rmeter"><i id="recmeter"></i></span>':'<span class="note">Mikrofon startet, noch nicht sprechen …</span>'):B('recstart',has?'Neu aufnehmen':'Aufnehmen',k,has?'ghost':'')}${has&&!live?(window.__recKey===k&&window.__recPlaying?B('recpause','Anhalten',k,'wine'):B('recplay','Anhören',k,'ghost'))+(OWN[k]?B('recdel','Löschen',k,'ghost'):''):''}<span class="rstat">${live?'Aufnahme läuft …':OWN[k]?'aufgenommen'+(OWN[k].dur?' · '+(OWN[k].dur/1000).toFixed(1).replace('.',',')+' s':'')+(OWN[k].v===2?'':' · bitte neu aufnehmen, damit es laut genug ist'):BASE[k]?'eingebaut':'fehlt'}</span>${window.__recKey===k&&window.__recPlaying?'<span class="rmeter play"><i id="playbar"></i></span>':''}</div></div>`}).join('')}`).join('')}
+ ${L.map(([g,items])=>`<h3 style="font:700 17px Inter;margin:8px 0 0">${esc(g)}</h3>${items.map(([k,t])=>{const live=recKey===k,has=!!RECS[k];return`<div class="recrow${live?' live':''}"><div class="rtext">${esc(t)}</div><div class="rbtns">${live?(window.__recStopping?'<span class="note">Speichert …</span>':window.__recReady?B('recstop','Stopp',k,'wine')+'<span class="note" style="color:#f3b33d">● Jetzt sprechen <b id="rectime">0,0 s</b></span><span class="rmeter"><i id="recmeter"></i></span>':'<span class="note">Mikrofon startet, noch nicht sprechen …</span>'):B('recstart',has?'Neu aufnehmen':'Aufnehmen',k,has?'ghost':'')}${has&&!live?(window.__recKey===k&&window.__recPlaying?B('recpause','Anhalten',k,'wine'):B('recplay','Anhören',k,'ghost'))+(OWN[k]?B('recdel','Löschen',k,'ghost'):''):''}${live?'':B('recpc','🔊 Computerstimme',k,'ghost')}<span class="rstat">${live?'Aufnahme läuft …':OWN[k]?'aufgenommen'+(OWN[k].dur?' · '+(OWN[k].dur/1000).toFixed(1).replace('.',',')+' s':'')+(OWN[k].v===2?'':' · bitte neu aufnehmen, damit es laut genug ist'):BASE[k]?'eingebaut':'fehlt'}</span>${window.__recKey===k&&window.__recPlaying?'<span class="rmeter play"><i id="playbar"></i></span>':''}</div></div>`}).join('')}`).join('')}
  </div></div>`;
 }
 
@@ -1312,6 +1312,7 @@ async function act(c,a,v,asFig){
   case'recstop':recStop();c.last='';return render(c);
   case'recplay':ensureCtx();sound=true;await playRec(v,'');c.last='';return render(c);
   case'recpause':stopRec();c.last='';return render(c);
+  case'recpc':{ensureCtx();sound=true;stopRec();const it=recList().flatMap(g=>g[1]).find(x=>x[0]===v),t=it?it[1]:'';if(SND[v])playClip(v,t);else fallbackSpeak(t);return}
   case'recexport':{const n=Object.keys(RECS).length;if(!n)return toast('Noch keine Aufnahmen');try{const blob=new Blob([JSON.stringify({app:'Der Förster 2027',at:Date.now(),recs:RECS})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aufnahmen.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(n+' Aufnahmen exportiert')}catch(e){toast('Export geht hier nicht, aber in der veröffentlichten App')}return}
   case'recdel':try{await c.store.delRec(v);toast('Aufnahme gelöscht')}catch(e){toast('Löschen hat nicht geklappt')}return;
   case'pitch':PITCH=+v;await put({...s,pitch:+v});ensureCtx();sound=true;{const k=Object.keys(RECS)[0];if(k)playRec(k,'')}return;
