@@ -1089,14 +1089,15 @@ let mrec=null,mstream=null,recKey=null,recTimer=null;
 async function recStart(c,k){
  if(mrec)return;stopVoice();
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Aufnehmen geht in diesem Browser nicht');return}
- let gerr=null;try{mstream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){gerr=e}
+ const setSess=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};setSess('play-and-record');let gerr=null;try{mstream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){gerr=e}
  if(!mstream){try{mstream=await navigator.mediaDevices.getUserMedia({audio:true});gerr=null}catch(e){gerr=e}}
- if(!mstream){const n=(gerr&&gerr.name)||'Fehler',inFrame=window.top!==window.self;
+ if(!mstream){setSess('playback');try{actx&&actx.suspend()}catch(e){}setSess('play-and-record');try{mstream=await navigator.mediaDevices.getUserMedia({audio:true});gerr=null}catch(e){gerr=e}try{actx&&actx.resume()}catch(e){}}
+ if(!mstream){const n=(gerr&&gerr.name)||'Fehler',inFrame=window.top!==window.self;setSess('playback');if(n==='InvalidStateError'){toast('Das iPad gibt das Mikrofon gerade nicht frei. Förster-App ganz schliessen (hochwischen), neu öffnen und als Erstes hier auf Aufnehmen tippen. (InvalidStateError)',9000);return}
   toast(n==='NotFoundError'?'Kein Mikrofon gefunden':n==='NotReadableError'?'Das Mikrofon wird gerade von einer anderen App benutzt. Diese schliessen und nochmals tippen.':inFrame?'Das Mikrofon ist hier gesperrt. Öffne die App direkt in Safari: '+APP_URL:'Mikrofon gesperrt. In Safari links in der Adresszeile auf «aA» (oder das Symbol) tippen → Website-Einstellungen → Mikrofon: Erlauben. Dann Seite neu laden. ('+n+')',9000);return}
  const opts=MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:40000}:MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('audio/mp4')?{mimeType:'audio/mp4',audioBitsPerSecond:48000}:{};
  const chunks=[];mrec=new MediaRecorder(mstream,opts);recKey=k;
  mrec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
- mrec.onstop=async()=>{try{mstream.getTracks().forEach(t=>t.stop())}catch(e){}const blob=new Blob(chunks,{type:mrec.mimeType||'audio/mp4'});const key=recKey;mrec=null;mstream=null;recKey=null;clearTimeout(recTimer);c.last='';render(c);
+ mrec.onstop=async()=>{try{mstream.getTracks().forEach(t=>t.stop())}catch(e){}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}const blob=new Blob(chunks,{type:mrec.mimeType||'audio/mp4'});const key=recKey;mrec=null;mstream=null;recKey=null;clearTimeout(recTimer);c.last='';render(c);
   if(blob.size<800)return toast('Aufnahme war zu kurz');
   const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.readAsDataURL(blob)});
   if(b64.length>950000)return toast('Zu lang, bitte kürzer sprechen');
