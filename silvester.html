@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612311734">
+<head><meta name="app-version" content="202612311739">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -416,6 +416,7 @@ function silHero(){const b=[...Array(14)].map((_,i)=>`<circle class="bub" cx="${
  <g transform="rotate(16 290 160)"><path d="M270 70h50l-6 70a19 19 0 0 1-38 0z" fill="url(#chm)" opacity=".92"/><path d="M270 70h50l-6 70a19 19 0 0 1-38 0z" fill="none" stroke="#fff6d6" stroke-width="3"/><path d="M295 159v44M275 208h40" stroke="#fff6d6" stroke-width="4" stroke-linecap="round"/></g>${b}
  <text x="230" y="226" text-anchor="middle" font-family="Cinzel Decorative,Georgia,serif" font-size="22" fill="#fff6d6" letter-spacing="6">2027</text>`}
 
+const LEGACY_REC='rec';let LEG={};
 const MODE='silvester',SHOW_ESSEN=true,ENDH=0,OTHER={href:'index.html',label:'🌲 Zum Förster-Spiel wechseln (8 Spieler)',codes:/^27\d\d$/};
 
 const rnd=n=>Math.floor(Math.random()*n);
@@ -528,16 +529,18 @@ function dbStore(db){
  ref.onSnapshot(onState,e=>{console.warn(e);window.__fbErr=(e&&(e.code||e.message))||'Lesefehler';window.__rr&&window.__rr()});
  return{kind:'db',get:cur,on(f){fns.add(f);f(cur())},
   async set(s){s={...s,v:Date.now()};delete s.logged;delete s.votes;delete s.ans;st=s;emit();try{await ref.set(s)}catch(e){window.__fbErr=(e&&(e.code||e.message))||'Schreibfehler';throw e}},
-  async login(f){logged={...logged,[f]:1};emit();await db.doc('login/'+f).set({f,at:Date.now()})},
-  async logout(f){logged={...logged};delete logged[f];emit();await db.doc('login/'+f).delete()},
-  async clearLogins(){logged={};emit();await Promise.all(FIG.map(f=>db.doc('login/'+f.id).delete().catch(()=>{})))},
-  async vote(c,f,n){votes={...votes,[c]:{...(votes[c]||{}),[f]:n}};emit();await db.doc('votes/'+c+'_'+f).set({c,f,n,at:Date.now()})},
-  async clearVotes(c){const ids=[];for(const t of TEAMS)if(!c||t.id===c)for(const f of FIG)ids.push(t.id+'_'+f.id);if(c){votes={...votes};delete votes[c]}else votes={};emit();await Promise.all(ids.map(id=>db.doc('votes/'+id).delete().catch(()=>{})))},
-  async ans(k,f,val){ans={...ans,[k]:{...(ans[k]||{}),[f]:val}};emit();await db.doc('ans/'+k+'_'+f).set({k,f,val,at:Date.now()})},
-  async clearAns(){const ids=[...ansIds];ans={};emit();await Promise.all(ids.map(id=>db.doc('ans/'+id).delete().catch(()=>{})))},
-  async setRec(k,r){OWN={...OWN,[k]:r};recChanged();await db.doc('rec/'+k).set(r)},
-  async delRec(k){const n={...OWN};delete n[k];OWN=n;recChanged();await db.doc('rec/'+k).delete()},
-  initRecs(){loadBase();db.collection('s_rec').onSnapshot(q=>{const m={};q.docs.forEach(d=>{const v=d.data();if(v&&v.k&&v.b64)m[v.k]=v});OWN=m;recChanged()},e=>console.warn(e))}};
+  async login(f){logged={...logged,[f]:1};emit();await db.doc('s_login/'+f).set({f,at:Date.now()})},
+  async logout(f){logged={...logged};delete logged[f];emit();await db.doc('s_login/'+f).delete()},
+  async clearLogins(){logged={};emit();await Promise.all(FIG.map(f=>db.doc('s_login/'+f.id).delete().catch(()=>{})))},
+  async vote(c,f,n){votes={...votes,[c]:{...(votes[c]||{}),[f]:n}};emit();await db.doc('s_votes/'+c+'_'+f).set({c,f,n,at:Date.now()})},
+  async clearVotes(c){const ids=[];for(const t of TEAMS)if(!c||t.id===c)for(const f of FIG)ids.push(t.id+'_'+f.id);if(c){votes={...votes};delete votes[c]}else votes={};emit();await Promise.all(ids.map(id=>db.doc('s_votes/'+id).delete().catch(()=>{})))},
+  async ans(k,f,val){ans={...ans,[k]:{...(ans[k]||{}),[f]:val}};emit();await db.doc('s_ans/'+k+'_'+f).set({k,f,val,at:Date.now()})},
+  async clearAns(){const ids=[...ansIds];ans={};emit();await Promise.all(ids.map(id=>db.doc('s_ans/'+id).delete().catch(()=>{})))},
+  async setRec(k,r){OWN={...OWN,[k]:r};recChanged();await db.doc('s_rec/'+k).set(r)},
+  async delRec(k){const n={...OWN};delete n[k];OWN=n;recChanged();await db.doc('s_rec/'+k).delete()},
+  initRecs(){loadBase();db.collection('s_rec').onSnapshot(q=>{const m={};q.docs.forEach(d=>{const v=d.data();if(v&&v.k&&v.b64)m[v.k]=v});OWN=m;recChanged()},e=>console.warn(e));
+   if(MODE==='silvester'){try{db.collection(LEGACY_REC).onSnapshot(q=>{const m={};q.docs.forEach(d=>{const v=d.data();if(!v||!v.k||!v.b64)return;if(v.md==='silvester'){if(!OWN[v.k]||(OWN[v.k].at||0)<(v.at||0))db.doc('s_rec/'+v.k).set(v).then(()=>db.doc(LEGACY_REC+'/'+v.k).delete()).catch(()=>{});else db.doc(LEGACY_REC+'/'+v.k).delete().catch(()=>{})}else if(!v.md&&recText(v.k))m[v.k]=v});LEG=m;recChanged()},e=>console.warn(e))}catch(e){}}
+   window.__legDel=k=>db.doc(LEGACY_REC+'/'+k).delete()}};
 }
 
 // ---------- Ton ----------
@@ -1377,6 +1380,7 @@ function recView(s,c){
  const L=recList(),all=L.flatMap(g=>g[1]),done=all.filter(([k])=>RECS[k]).length;
  return`<div class="overlay"><div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Aufnahme-Modus</h2>${B('recback','Zurück',null,'ghost')}</div>
  <div class="rbtns">${B('recexport','Alle Aufnahmen exportieren',null,'ghost')}<label class="filebtn">Aufnahmen importieren<input type="file" id="recimport" accept=".json,application/json" hidden></label></div>
+ ${MODE==='silvester'&&Object.keys(LEG).length?`<div class="scard"><h3>🎙️ Deine früheren Aufnahmen gefunden</h3><p class="note">Diese Aufnahmen hast du früher eingesprochen, sie sind wegen eines Fehlers in der falschen Ablage gelandet. Hör sie an und tippe «Für Silvester übernehmen», dann laufen sie im Spiel.</p>${B('legall','Alle für Silvester übernehmen','','huge')}${Object.keys(LEG).sort().map(k=>`<div class="recrow"><div class="rtxt"><b>${esc(k)}</b> ${esc((recText(k)||'').slice(0,90))}</div>${B('legplay','Anhören',k,'ghost')}${B('legtake','Für Silvester übernehmen',k)}</div>`).join('')}</div>`:''}
  <p class="note">Exportieren lädt die Datei «aufnahmen-silvester.json» herunter. Legst du sie im GitHub-Ordner neben index.html, sind die Aufnahmen fest eingebaut und klingen auf jedem Gerät.</p>
  <p class="note">${done} von ${all.length} Texten aufgenommen. Sprich ruhig und langsam, etwa 20 cm vom iPad. «Anhören» spielt die Aufnahme verfremdet ab, so wie am Abend. Was fehlt, spricht die Computerstimme.</p>
  ${L.map(([g,items])=>`<h3 style="font:700 17px Inter;margin:8px 0 0">${esc(g)}</h3>${items.map(([k,t])=>{const live=recKey===k,has=!!RECS[k];return`<div class="recrow${live?' live':''}"><div class="rtext">${esc(t)}</div><div class="rbtns">${live?(window.__recStopping?'<span class="note">Speichert …</span>':window.__recReady?B('recstop','Stopp',k,'wine')+'<span class="note" style="color:#f3b33d">● Jetzt sprechen <b id="rectime">0,0 s</b></span><span class="rmeter"><i id="recmeter"></i></span>':'<span class="note">Mikrofon startet, noch nicht sprechen …</span>'):B('recstart',has?'Neu aufnehmen':'Aufnehmen',k,has?'ghost':'')}${has&&!live?(window.__recKey===k&&window.__recPlaying?B('recpause','Anhalten',k,'wine'):B('recplay','Anhören',k,'ghost'))+(OWN[k]?B('recdel','Löschen',k,'ghost'):''):''}${live?'':B('recpc','🔊 Computerstimme',k,'ghost')}${!live&&OWN[k]&&!OWN[k].md&&MODE!=='silvester'?B('recadopt','✓ Übernehmen',k):''}<span class="rstat">${live?'Aufnahme läuft …':OWN[k]&&!OWN[k].md&&MODE!=='silvester'?'⏸ ältere Aufnahme, wird nicht verwendet. Anhören, und wenn der Text stimmt: «Übernehmen»':OWN[k]&&!recFits(k)?'⚠️ gehört zu einem anderen Text oder Spiel, wird nicht abgespielt – bitte löschen oder neu aufnehmen':OWN[k]?'aufgenommen'+(OWN[k].dur?' · '+(OWN[k].dur/1000).toFixed(1).replace('.',',')+' s':'')+(OWN[k].v===2?'':' · bitte neu aufnehmen, damit es laut genug ist'):BASE[k]?'eingebaut':'fehlt'}</span>${window.__recKey===k&&window.__recPlaying?'<span class="rmeter play"><i id="playbar"></i></span>':''}</div></div>`}).join('')}`).join('')}
@@ -1421,6 +1425,9 @@ async function act(c,a,v,asFig){
   case'recstop':recStop();c.last='';return render(c);
   case'recplay':ensureCtx();sound=true;await playRec(v,'');c.last='';return render(c);
   case'recpause':stopRec();c.last='';return render(c);
+  case'legplay':{const r=LEG[v];if(!r)return;ensureCtx();sound=true;stopRec();const bin=atob(r.b64),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);if(!recEl){recEl=new Audio();try{recEl.setAttribute('playsinline','')}catch(e){}}recEl.src=URL.createObjectURL(new Blob([u8],{type:r.mime||'audio/mp4'}));try{recEl.preservesPitch=false;recEl.webkitPreservesPitch=false}catch(e){}recEl.playbackRate=PITCH;recSrc=recEl;try{await recEl.play();recEl.playbackRate=PITCH}catch(e){toast('Abspielen ging nicht')}return}
+  case'legtake':{const r=LEG[v];if(!r)return;await c.store.setRec(v,{...r,md:MODE,th:thash(recText(v)||''),at:Date.now()});try{await window.__legDel(v)}catch(e){}const n={...LEG};delete n[v];LEG=n;toast('Übernommen');c.last='';return render(c)}
+  case'legall':{for(const k of Object.keys(LEG)){const r=LEG[k];if(!OWN[k])await c.store.setRec(k,{...r,md:MODE,th:thash(recText(k)||''),at:Date.now()});try{await window.__legDel(k)}catch(e){}}LEG={};toast('Alle übernommen');c.last='';return render(c)}
   case'recadopt':{const r=OWN[v];if(!r)return;await c.store.setRec(v,{...r,md:MODE,th:thash(recText(v)||''),at:Date.now()});toast('Übernommen: wird ab jetzt abgespielt');c.last='';return render(c)}
   case'recpc':{ensureCtx();sound=true;stopRec();const it=recList().flatMap(g=>g[1]).find(x=>x[0]===v),t=it?it[1]:'';if(SND[v])playClip(v,t);else fallbackSpeak(t);return}
   case'recexport':{const n=Object.keys(RECS).length;if(!n)return toast('Noch keine Aufnahmen');try{const blob=new Blob([JSON.stringify({app:'Silvester 2026/27',at:Date.now(),recs:RECS})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aufnahmen-silvester.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(n+' Aufnahmen exportiert')}catch(e){toast('Export geht hier nicht, aber in der veröffentlichten App')}return}
