@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202612311343">
+<head><meta name="app-version" content="202612311353">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -550,7 +550,7 @@ const sfxA=new Audio(src('sfx_snap')),sfxB=new Audio(src('sfx_laugh'));sfxA.prel
 const GTEXT=['Au!','Autsch!','Grrr!','Hmpf!','Aua!','Hey!','Lass das!','Vorsicht!','Uff!','Na warte!'];
 const GRUMBLE=[...Array(10)].map((_,i)=>{const a=new Audio(src('sfx_t'+i));a.preload='auto';return a});let lastG=-1;
 function grumble(){if(!sound)return;let i;do{i=Math.floor(Math.random()*GRUMBLE.length)}while(i===lastG);lastG=i;sfxK('sfx_t'+i,GRUMBLE[i])}
-function sfxK(k,a){if(VOICE==='rec'&&RECS[k])return playRec(k,'');sfx(a)}
+function sfxK(k,a){if(VOICE==='rec'&&recFits(k))return playRec(k,'');sfx(a)}
 function sfx(a){try{a.pause();a.currentTime=0;a.volume=1;const p=a.play();p&&p.catch(()=>{})}catch(e){}}
 let lastText='',warned=false;
 function audioFail(e){if(e&&(e.name==='AbortError'||e.aborted))return;console.warn('audio',e);if(!warned){warned=true;toast(e&&e.name==='NotAllowedError'?'Ton blockiert: tippe nochmals auf «Ton an»':'Tondatei nicht abspielbar, Ersatzstimme spricht')}if(e&&e.name==='NotAllowedError')return;fallbackSpeak(lastText)}
@@ -593,11 +593,14 @@ async function playRec(k,t){const id=++SAYID;stopRec();try{player.pause();speech
  try{await el.play();try{el.playbackRate=PITCH}catch(e){}setTimeout(()=>{window.__rr&&window.__rr()},30)}catch(e){window.__recPlaying=false;window.__recKey=null;console.warn('rec',e);if(e&&e.name==='AbortError')return;toast('Aufnahme nicht abspielbar');fallbackSpeak(t)}}
 function stopVoice(){stopRec();try{player.pause()}catch(e){}try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
 function say(t,ak){if(!sound||!t)return;++SAYID;
- if(VOICE==='rec'&&ak&&RECS[ak])return playRec(ak,t);
+ if(VOICE==='rec'&&ak&&recFits(ak))return playRec(ak,t);
  if((VOICE==='f'||VOICE==='rec')&&ak&&AUDIO.has(ak)){try{speechSynthesis.cancel();tts&&tts.stop()}catch(e){}return playClip(ak,t)}
  if(VOICE.startsWith('d:')||((VOICE==='f'||VOICE==='rec')&&!tts)){try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(t);const v=ss.getVoices().find(x=>x.name===VOICE.slice(2));if(v){u.voice=v;u.lang=v.lang}else u.lang='de-DE';u.rate=.9;u.pitch=.85;ss.speak(u)}catch(e){}return}
  if(tts){tts.speak(t,{voice:(VOICE==='f'||VOICE==='rec')?'rounded':VOICE,rate:.85,language:'de'}).catch(e=>console.warn('tts',e&&e.code));return}
  try{const ss=window.speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=.85;u.pitch=.55;const v=ss.getVoices().find(v=>/^de/i.test(v.lang)&&/male|mann|markus|yannick|daniel/i.test(v.name))||ss.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;ss.speak(u)}catch(e){}}
+function thash(t){let x=5381;t=String(t||'');for(let i=0;i<t.length;i++)x=((x<<5)+x+t.charCodeAt(i))|0;return(x>>>0).toString(36)}
+let RTXT=null;function recText(k){if(!RTXT){RTXT={};try{recList().forEach(([,a])=>a.forEach(([kk,tt])=>RTXT[kk]=tt))}catch(e){}}return RTXT[k]}
+function recFits(k){const r=RECS[k];if(!r)return false;if(r.md&&r.md!==MODE)return false;if(r.th){const t=recText(k);if(t&&thash(t)!==r.th)return false}return true}
 function __textInfo(){return{games:GAMES.map(g=>g.id),gintro:Object.keys(GINTRO),figs:ALLFIG.map(f=>f.id),pages:WELCOME.length,mode:MODE}}
 function recList(){
  const SIL=MODE==='silvester',ORDW=['','ersten','zweiten','dritten','vierten','fünften','sechsten','siebten','achten'];
@@ -1339,7 +1342,7 @@ async function recStart(c,k){
   if(blob.size<800)return toast('Aufnahme war zu kurz');
   const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]||'');fr.readAsDataURL(blob)});
   if(b64.length>950000)return toast('Zu lang, bitte kürzer sprechen');
-  try{await c.store.setRec(key,{k:key,mime:blob.type,b64,at:Date.now(),v:procd?2:1,dur:durMs});toast('Gespeichert. Mit «Anhören» abspielen.');sound=true}catch(e){console.warn(e);toast('Speichern hat nicht geklappt')}};
+  try{await c.store.setRec(key,{k:key,mime:blob.type,b64,at:Date.now(),v:procd?2:1,dur:durMs,md:MODE,th:thash(recText(key)||'')});toast('Gespeichert. Mit «Anhören» abspielen.');sound=true}catch(e){console.warn(e);toast('Speichern hat nicht geklappt')}};
  mrec.start();recTimer=setTimeout(()=>{try{mrec&&mrec.stop()}catch(e){}},90000);c.last='';render(c);
 }
 function recStop(){if(!mrec||mrec.state==='inactive'||window.__recStopping)return;window.__recStopping=true;const m=mrec;setTimeout(()=>{try{m.state!=='inactive'&&m.stop()}catch(e){}},800)}
@@ -1349,7 +1352,7 @@ function recView(s,c){
  <div class="rbtns">${B('recexport','Alle Aufnahmen exportieren',null,'ghost')}<label class="filebtn">Aufnahmen importieren<input type="file" id="recimport" accept=".json,application/json" hidden></label></div>
  <p class="note">Exportieren lädt die Datei «aufnahmen-silvester.json» herunter. Legst du sie im GitHub-Ordner neben index.html, sind die Aufnahmen fest eingebaut und klingen auf jedem Gerät.</p>
  <p class="note">${done} von ${all.length} Texten aufgenommen. Sprich ruhig und langsam, etwa 20 cm vom iPad. «Anhören» spielt die Aufnahme verfremdet ab, so wie am Abend. Was fehlt, spricht die Computerstimme.</p>
- ${L.map(([g,items])=>`<h3 style="font:700 17px Inter;margin:8px 0 0">${esc(g)}</h3>${items.map(([k,t])=>{const live=recKey===k,has=!!RECS[k];return`<div class="recrow${live?' live':''}"><div class="rtext">${esc(t)}</div><div class="rbtns">${live?(window.__recStopping?'<span class="note">Speichert …</span>':window.__recReady?B('recstop','Stopp',k,'wine')+'<span class="note" style="color:#f3b33d">● Jetzt sprechen <b id="rectime">0,0 s</b></span><span class="rmeter"><i id="recmeter"></i></span>':'<span class="note">Mikrofon startet, noch nicht sprechen …</span>'):B('recstart',has?'Neu aufnehmen':'Aufnehmen',k,has?'ghost':'')}${has&&!live?(window.__recKey===k&&window.__recPlaying?B('recpause','Anhalten',k,'wine'):B('recplay','Anhören',k,'ghost'))+(OWN[k]?B('recdel','Löschen',k,'ghost'):''):''}${live?'':B('recpc','🔊 Computerstimme',k,'ghost')}<span class="rstat">${live?'Aufnahme läuft …':OWN[k]?'aufgenommen'+(OWN[k].dur?' · '+(OWN[k].dur/1000).toFixed(1).replace('.',',')+' s':'')+(OWN[k].v===2?'':' · bitte neu aufnehmen, damit es laut genug ist'):BASE[k]?'eingebaut':'fehlt'}</span>${window.__recKey===k&&window.__recPlaying?'<span class="rmeter play"><i id="playbar"></i></span>':''}</div></div>`}).join('')}`).join('')}
+ ${L.map(([g,items])=>`<h3 style="font:700 17px Inter;margin:8px 0 0">${esc(g)}</h3>${items.map(([k,t])=>{const live=recKey===k,has=!!RECS[k];return`<div class="recrow${live?' live':''}"><div class="rtext">${esc(t)}</div><div class="rbtns">${live?(window.__recStopping?'<span class="note">Speichert …</span>':window.__recReady?B('recstop','Stopp',k,'wine')+'<span class="note" style="color:#f3b33d">● Jetzt sprechen <b id="rectime">0,0 s</b></span><span class="rmeter"><i id="recmeter"></i></span>':'<span class="note">Mikrofon startet, noch nicht sprechen …</span>'):B('recstart',has?'Neu aufnehmen':'Aufnehmen',k,has?'ghost':'')}${has&&!live?(window.__recKey===k&&window.__recPlaying?B('recpause','Anhalten',k,'wine'):B('recplay','Anhören',k,'ghost'))+(OWN[k]?B('recdel','Löschen',k,'ghost'):''):''}${live?'':B('recpc','🔊 Computerstimme',k,'ghost')}<span class="rstat">${live?'Aufnahme läuft …':OWN[k]&&!recFits(k)?'⚠️ gehört zu einem anderen Text oder Spiel, wird nicht abgespielt – bitte löschen oder neu aufnehmen':OWN[k]&&!OWN[k].th?'aufgenommen (ältere Aufnahme, bitte anhören, ob der Text stimmt)':OWN[k]?'aufgenommen'+(OWN[k].dur?' · '+(OWN[k].dur/1000).toFixed(1).replace('.',',')+' s':'')+(OWN[k].v===2?'':' · bitte neu aufnehmen, damit es laut genug ist'):BASE[k]?'eingebaut':'fehlt'}</span>${window.__recKey===k&&window.__recPlaying?'<span class="rmeter play"><i id="playbar"></i></span>':''}</div></div>`}).join('')}`).join('')}
  </div></div>`;
 }
 
