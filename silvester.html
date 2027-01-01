@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202701011250">
+<head><meta name="app-version" content="202701011430">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -168,6 +168,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
 .wtab .wc>.note{justify-self:start;padding-left:4px}
 @media (max-width:860px){.wtab .wc{grid-template-columns:repeat(3,auto);justify-self:stretch}.wtab .wstep{grid-column:1/-1}}
 .shead button.tohub,.bar button.tohub{background:var(--beer)!important;color:#2a1406!important;border-color:var(--beer)!important;font-weight:800}
+.view.pv>.bar{position:sticky;top:0;z-index:60;background:#140a07!important;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.startbox{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}.startbox label{display:flex;gap:10px;align-items:center;font:700 20px Inter,sans-serif;color:var(--beer)}.startbox input{font:700 26px Inter,sans-serif;padding:6px 12px;border-radius:12px;border:2px solid var(--beer);background:var(--panel);color:var(--foam)}.startbox .note{max-width:420px}
 </style>
 <style id="silvester-theme">
 :root{--bg:#060a22;--wood:#0d1340;--panel:#141b4d;--line:#2a3478;--beer:#f7c948;--foam:#fff6d6;--wine:#e0336f;--smoke:#aab4ff;--ink:#f5f3ff;--dim:#b3b9e8;--green:#38d9a0}
@@ -503,6 +505,16 @@ const TEAMS=[
  {id:'haupt',n:'Hauptgang',size:3,start:'15:20'},
  {id:'dessert',n:'Dessert',size:1,start:'16:45'}];
 const tm=id=>TEAMS.find(t=>t.id===id)||{n:'?',start:''};
+/* Startzeit: Alle Zeiten im Menü sind auf einen Start um 15:00 Uhr geplant und verschieben sich mit der eingegebenen Startzeit */
+const PLAN0='15:00';
+const dayAt=(hm,base)=>{const[a,b]=hm.split(':').map(Number),d=base?new Date(base):new Date();if(!base&&d.getHours()<8)d.setDate(d.getDate()-1);d.setHours(a,b,0,0);return d.getTime()};
+const OFF=s=>s&&s.startAt?Math.round((s.startAt-dayAt(PLAN0,s.startAt))/6e4):0;
+const shiftT=(str,off)=>!off||typeof str!=='string'?str:str.replace(/(^|[^\d.:])([01]?\d|2[0-3]):([0-5]\d)(?![\d])/g,(m0,pre,hh,mm)=>{const t=((+hh*60+ +mm+off)%1440+1440)%1440;return pre+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')});
+const deepShift=(x,off)=>typeof x==='string'?shiftT(x,off):Array.isArray(x)?x.map(y=>deepShift(y,off)):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,deepShift(v,off)])):x;
+const tmS=(s,id)=>{const t=tm(id);return{...t,start:shiftT(t.start,OFF(s))}};
+const secretOf=(s,id)=>SECRET[id]?deepShift(SECRET[id],OFF(s)):null;
+const startHM=s=>s.startAt?hhmm(s.startAt):(()=>{const d=new Date(Date.now()+4*6e4);d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);return hhmm(d.getTime())})();
+const startAtFrom=hm=>dayAt(hm);
 
 const SECRET={
  apero:{dishes:['Seeforellenbrötchen','Dattel-Hackbällchen','Rüebli mit Kräuterdip'],
@@ -511,11 +523,11 @@ const SECRET={
    {t:'Seeforellenbrötchen (16 kleine)',i:'1 Baguette, 250 g gebeizte Seeforelle, 100 g Crème fraîche, 1 EL Meerrettich, etwas Zitronensaft, Schnittlauch, Pfeffer',s:['Crème fraîche mit Meerrettich, Zitronensaft und Pfeffer verrühren.','Baguette schräg in 16 Scheiben schneiden, 5 Min. bei 200 °C anrösten, auskühlen lassen und bestreichen.','Forelle schräg in dünne Tranchen schneiden, auf die Brötchen legen, mit Schnittlauch bestreuen. Kühl stellen.']},
    {t:'Dattel-Hackbällchen (16 Stück)',i:'350 g Hackfleisch, 7 entsteinte Datteln, 1 kleine Zwiebel, 1 Ei, 3 EL Paniermehl, je ¾ TL Kreuzkümmel, Paprika und Salz, 1 Prise Zimt, Pfeffer, Petersilie',s:['Datteln, Zwiebel und Petersilie fein hacken, mit allem anderen gut verkneten.','Zu 16 baumnussgrossen Bällchen formen, auf ein Blech mit Backpapier legen.','15–18 Min. bei 200 °C backen, bis sie innen mindestens 70 °C haben.']},
    {t:'Rüebli mit Kräuterdip',i:'300 g Karotten, 250 g Halbfettquark, 100 g Crème fraîche, Kräuter, Zitrone, Salz, Pfeffer',s:['Karotten in Stängel schneiden.','Alles andere verrühren und abschmecken.']}]},
- vor:{dishes:['Kürbis-Champagner-Suppe im Kürbis','Nüsslisalat auf Randenbett mit Ei'],
-  tasks:[['17:15','Randen aufsetzen (45–60 Min.), Kürbis aushöhlen, Suppe und Eier kochen'],['18:15','Suppe im Kürbis servieren'],['18:45','Randen schneiden, Salatsauce rühren'],['19:05','Nüsslisalat servieren']],
+ vor:{dishes:['Kürbis-Champagner-Suppe im Kürbis','Nüsslisalat auf Randenbett mit Ei und Granatapfelkernen'],
+  tasks:[['17:15','Randen aufsetzen (45–60 Min.), Kürbis aushöhlen, Suppe und Eier kochen'],['18:15','Suppe im Kürbis servieren'],['18:45','Randen schneiden, Salatsauce rühren, Granatapfelkerne bereitstellen'],['19:05','Nüsslisalat servieren']],
   rec:[
    {t:'Kürbis-Champagner-Suppe',i:'1 Speisekürbis (3–4 kg) als Schüssel, 600 g Kürbisfleisch, 1 Zwiebel, 1 Kartoffel, 20 g Butter, 6 dl Gemüsebouillon, 1,5 dl Rahm, 1,5 dl trockener Schaumwein, 50 g Kürbiskerne',s:['Deckel abschneiden, Kerne entfernen, Fruchtfleisch herauslösen, 2 cm Rand stehen lassen.','Ein Stück roh probieren. Schmeckt es bitter, gehört der Kürbis weg.','Zwiebel in Butter andünsten, Kürbis und Kartoffel dazu, mit 1 dl Schaumwein ablöschen, Bouillon dazu, 20 Min. köcheln.','Rahm dazu, fein mixen, abschmecken.','Kürbiskerne ohne Fett rösten und leicht salzen.','Kürbis 10 Min. mit heissem Wasser vorwärmen, leeren.','Restlichen Schaumwein einrühren, Suppe in den Kürbis füllen, mit Kernen bestreuen.']},
-   {t:'Nüsslisalat auf Randenbett',i:'200 g Nüsslisalat, 400 g Randen, 4 Eier, 50 g Baumnüsse',s:['Eier 7 Min. kochen, abschrecken, schälen.','Randen schälen, in dünne Scheiben schneiden, auf Teller legen, mit etwas Sauce beträufeln.','Nüsslisalat erst kurz vor dem Servieren anmachen, daraufsetzen, je ein halbes Ei und Nüsse dazu.']},
+   {t:'Nüsslisalat auf Randenbett',i:'200 g Nüsslisalat, 400 g Randen, 4 Eier, 50 g Baumnüsse, Kerne von 1 Granatapfel (ca. 100 g)',s:['Eier 7 Min. kochen, abschrecken, schälen.','Randen schälen, in dünne Scheiben schneiden, auf Teller legen, mit etwas Sauce beträufeln.','Nüsslisalat erst kurz vor dem Servieren anmachen, daraufsetzen, je ein halbes Ei und Nüsse dazu.','Zum Schluss die Granatapfelkerne darüberstreuen, sie leuchten schön auf dem Grün und knacken frisch.']},
    {t:'Salatsauce',i:'3 EL Essig, 1 TL Senf, 2 EL Gemüsebouillon, 6 EL Öl, Salz, Pfeffer',s:['Essig, Senf, Bouillon, Salz und Pfeffer verrühren.','Öl langsam dazugiessen und kräftig schlagen.']}]},
  haupt:{dishes:['Picanha sous-vide vom Dreibein','Selber gemachte Tagliatelle','Ofengemüse','Kräuterbutter und Rotweinjus'],
   tasks:[['15:00','Die Picanha liegt schon im Wasserbad (56 °C)'],['15:20','Kräuterbutter und Jus machen'],['17:15','Pastateig kneten und ruhen lassen, Ofengemüse schneiden'],['19:25','Tagliatelle auswallen, schneiden, aufhängen'],['19:40','Gemüse in den Ofen, Pastawasser aufsetzen'],['20:00','Fleisch aus dem Bad, trocknen, in 3 cm dicke Steaks schneiden'],['20:15','Über starker Glut anbraten, 45–60 Sek. pro Seite'],['20:20','Tagliatelle kochen, Jus fertigstellen'],['20:25','Hauptgang servieren']],
@@ -1081,7 +1093,7 @@ const SHY={"Buchstabensalat": "Buch\xadstaben\xadsalat", "Schätzfrage": "Schät
 /* Zielzeit pro Gang: letzter Schritt «servieren» im Kochplan. War der Gang davor verspätet, verschiebt sie sich um diese Minuten, wie beim Sternabzug.
    Der Timer läuft bis zum Tippen auf die Zeile (serviert) oder bis bewertet wird, danach zählt er rot weiter */
 const GZIEL={apero:'16:45',vor:'18:15',haupt:'20:25',dessert:'21:30'};
-function gZiel(s,id){const[h,m]=GZIEL[id].split(':').map(Number),d=new Date();if(d.getHours()<8)d.setDate(d.getDate()-1);d.setHours(h,m,0,0);return d.getTime()+(tally(s,id).prev||0)*6e4}
+function gZiel(s,id){const base=s&&s.startAt?dayAt(PLAN0,s.startAt):dayAt(PLAN0);const[h,m]=GZIEL[id].split(':').map(Number);let z=base+((h*60+m)-15*60)*6e4;if(h<8)z+=864e5;return z+OFF(s)*6e4+(tally(s,id).prev||0)*6e4}
 const gUhr=ms=>{const a=Math.floor(Math.abs(ms)/1000),h=Math.floor(a/3600),z=n=>String(n).padStart(2,'0');return(ms<0?'+':'')+(h?h+':'+z(Math.floor(a/60)%60):Math.floor(a/60))+':'+z(a%60)};
 const gTimer=(s,t,aus)=>{const sv=(s.served||{})[t.id];return sv?`<span class="gzt ok">✓ ${hhmm(sv)}</span>`:aus?'':`<span class="gzt" data-z="${gZiel(s,t.id)}">0:00:00</span>`};
 function gamesHub(s){
@@ -1503,7 +1515,7 @@ const chips=(s,mode)=>`<div class="chips">${FIG.map((f,i)=>{let c='chip';if(mode
 
 function masterBody(s){
  switch(s.phase){
-  case'start':return`<svg class="hero" viewBox="0 0 460 230" aria-hidden="true">${silHero()}</svg><div class="big gold">Silvester 2026/27</div><p class="lead">Alles bereit? Stellt den Ton laut. Sobald du tippst, meldet sich der Kaminfeger.</p>${B('begin','Spiel beginnen','','huge')}${qrBox(appUrl(s),'Zum Mitspielen QR-Code scannen und mit dem eigenen Code einloggen.')}<div class="chips">${FIG.map(f=>`<span class="chip${(s.logged||{})[f.id]?' on':''}">${(s.logged||{})[f.id]?'✓ ':''}${esc(f.n)}</span>`).join('')}</div><p class="note">Grün = mit dem Code eingeloggt und anwesend.</p>`;
+  case'start':return`<svg class="hero" viewBox="0 0 460 230" aria-hidden="true">${silHero()}</svg><div class="big gold">Silvester 2026/27</div><p class="lead">Alles bereit? Stellt den Ton laut. Sobald du tippst, meldet sich der Kaminfeger.</p><div class="startbox"><label>Startzeit<input type="time" class="startt" value="${startHM(s)}"></label><span class="note">Alle Zeiten im Menü, die Zielzeiten und Timer richten sich danach. Geplant war ${PLAN0} Uhr.</span></div>${B('begin','Spiel beginnen','','huge')}${qrBox(appUrl(s),'Zum Mitspielen QR-Code scannen und mit dem eigenen Code einloggen.')}<div class="chips">${FIG.map(f=>`<span class="chip${(s.logged||{})[f.id]?' on':''}">${(s.logged||{})[f.id]?'✓ ':''}${esc(f.n)}</span>`).join('')}</div><p class="note">Grün = mit dem Code eingeloggt und anwesend.</p>`;
   case'call':{const L=s.logged||{},n=FIG.filter(f=>L[f.id]).length;
    return`<div class="call">${CALL}</div>
    <div class="linkbox">${hasUrl(s)?`<div class="qr" data-qr="${esc(appUrl(s))}"></div>`:''}<div><div class="note">${hasUrl(s)?'QR-Code mit der Handykamera scannen und mit dem Code auf eurer Karte einloggen.':'Auf dem Handy öffnen und mit dem Code auf eurer Karte einloggen:'}</div><div class="applink${hasUrl(s)?' small':''}">${esc(appUrl(s).replace(/^https?:\/\//,''))}</div>${hasUrl(s)?'':'<div class="note">Platzhalter: Der richtige Link wird bei der Veröffentlichung eingetragen.</div>'}</div></div>
@@ -1521,11 +1533,11 @@ function masterBody(s){
   case'rank':return`<div class="big"><span class="gold">${esc(fn(rank(s)[0]))}</span> gewinnt!</div><p class="lead">So wird gewählt:</p><ol class="rank">${rank(s).map((f,i)=>`<li><b>${i+1}</b>${esc(fn(f))}</li>`).join('')}</ol>`;
   case'wahl':{const p=rank(s)[s.pturn];
    return`${p?`<div class="lead">Wahl ${s.pturn+1} von ${NP()}</div><div class="big"><span class="gold">${esc(fn(p))}</span>, wo willst du kochen?</div>`:`<div class="big">Alle haben gewählt.</div>`}
-   <div class="teams">${TEAMS.map(t=>{const m=Object.keys(s.picks).filter(k=>s.picks[k]===t.id);return`<div class="team"><h3>${t.n}</h3><span class="meta">${m.length} von ${t.size} · Start ${t.start} Uhr</span><ul>${m.map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul>${p&&free(s,t.id)>0?B('pick','Wählen',t.id):''}</div>`}).join('')}</div>`}
+   <div class="teams">${TEAMS.map(t=>{const m=Object.keys(s.picks).filter(k=>s.picks[k]===t.id);return`<div class="team"><h3>${t.n}</h3><span class="meta">${m.length} von ${t.size} · Start ${shiftT(t.start,OFF(s))} Uhr</span><ul>${m.map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul>${p&&free(s,t.id)>0?B('pick','Wählen',t.id):''}</div>`}).join('')}</div>`}
 
   case'spiele':return !s.g?hubNeu(s)?hubIntro(s):gamesHub(s):s.g.id==='essen'?essenBody(s):s.g.id==='total'?totalBody(s):gameBody(s);
   case'codes':return`<div class="big gold">Ab an die Töpfe!</div><p class="lead">Was euer Team kocht, seht ihr jetzt auf dem Handy, eingeloggt mit eurem Code.</p>
-   <div class="teams">${TEAMS.map(t=>`<div class="team"><h3>${t.n}</h3><span class="meta">Start ${t.start} Uhr</span><ul>${Object.keys(s.picks).filter(k=>s.picks[k]===t.id&&FIG.some(f=>f.id===k)).map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul></div>`).join('')}</div>`;
+   <div class="teams">${TEAMS.map(t=>`<div class="team"><h3>${t.n}</h3><span class="meta">Start ${shiftT(t.start,OFF(s))} Uhr</span><ul>${Object.keys(s.picks).filter(k=>s.picks[k]===t.id&&FIG.some(f=>f.id===k)).map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul></div>`).join('')}</div>`;
  }
  return'';
 }
@@ -1594,14 +1606,14 @@ function makePdf(blocks,title,o){o=o||{};const W=595,H=842,M=56,TOP=H-178,BOT=70
  let out='%PDF-1.4\n';const off=[];objs.forEach((ob,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${ob}\nendobj\n`});const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Title (${pdfEnc(title||'Menue')}) >>\nstartxref\n${xr}\n%%EOF`;
  const u8=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u8[i]=out.charCodeAt(i)&255;return new Blob([u8],{type:'application/pdf'})}
 const PDFJOKE=['Der Kaminfeger sieht alles. Auch angebrannte Saucen.','Wer das Rezept verrät, wäscht ab. Alles.','Salz ist kein Gewürz, sondern eine Lebenseinstellung.','Zu spät servieren kostet Sterne. Der Kaminfeger zählt mit.','Probieren ist erlaubt. Aufessen vor dem Servieren nicht.','Im Zweifel: mehr Butter.','Ein Koch ohne Schürze ist wie ein Kaminfeger ohne Hut.'];
-window.__pdfT=()=>({menuPdf,FIG,TEAMS});function menuPdf(s,fid){const t=(s.picks||{})[fid],x=SECRET[t];if(!x)return null;const mates=Object.keys(s.picks).filter(k=>k!==fid&&s.picks[k]===t&&FIG.some(f=>f.id===k)).map(fn).join(', ');
+window.__pdfT=()=>({menuPdf,FIG,TEAMS});function menuPdf(s,fid){const t=(s.picks||{})[fid],x=secretOf(s,t);if(!x)return null;const mates=Object.keys(s.picks).filter(k=>k!==fid&&s.picks[k]===t&&FIG.some(f=>f.id===k)).map(fn).join(', ');
  const gi=TEAMS.findIndex(q=>q.id===t),hs=[...fid].reduce((a,ch)=>a+ch.charCodeAt(0),0);
- const B=[{hero:1,n:String(gi+1),t:tm(t).n,sub:'Für '+fn(fid)+(mates?' · zusammen mit '+mates:'')+' · servieren ab '+tm(t).start+' Uhr'},{box:1,t:'Auftrag vom Kaminfeger: Kocht diesen Gang so, dass alle nach mehr verlangen. Bewertet wird mit Sternen, gleich nach dem Servieren am Handy.',gap:6},{h:1,t:'Das kocht ihr'}];
+ const B=[{hero:1,n:String(gi+1),t:tm(t).n,sub:'Für '+fn(fid)+(mates?' · zusammen mit '+mates:'')+' · servieren ab '+tmS(s,t).start+' Uhr'},{box:1,t:'Auftrag vom Kaminfeger: Kocht diesen Gang so, dass alle nach mehr verlangen. Bewertet wird mit Sternen, gleich nach dem Servieren am Handy.',gap:6},{h:1,t:'Das kocht ihr'}];
  x.dishes.forEach(d=>B.push({t:d,li:1,s:12,b:true}));B.push({h:1,t:'Euer Fahrplan'});x.tasks.forEach(([a,b])=>B.push({t:a+'  ·  '+b,li:1}));
  x.rec.forEach(r=>{B.push({h:1,t:r.t,gap:20});B.push({t:'Zutaten',b:true,s:11,gap:2});B.push({t:r.i});B.push({t:'Zubereitung',b:true,s:11,gap:8});r.s.forEach((z,i)=>B.push({t:(i+1)+'. '+z,i:6,gap:2}))});
  B.push({box:1,t:'Psst! Das bleibt in eurem Team. '+PDFJOKE[hs%PDFJOKE.length],gap:22});
  return makePdf(B,'Team '+tm(t).n,{head:'Silvester 2026/27',sub:'Geheimer Kochauftrag für '+fn(fid),tag:'Gang '+(gi+1)+' · '+tm(t).n,foot:PDFJOKE[(hs+3)%PDFJOKE.length],logo:MODE==='silvester'?'silvester':'wald'})}
-async function shareMenu(s,fid){const f=FIG.find(x=>x.id===fid);const blob=menuPdf(s,fid);if(!blob)return toast('Noch kein Gang zugeteilt.');const t=(s.picks||{})[fid],name=('Menü '+tm(t).n+' '+(f?f.n:'')).replace(/[^\wäöüÄÖÜ .-]/g,'').trim()+'.pdf',txt=(f?f.n+', ':'')+'hier dein Gang: '+tm(t).n+', Start '+tm(t).start+' Uhr. Das Rezept ist im PDF.';
+async function shareMenu(s,fid){const f=FIG.find(x=>x.id===fid);const blob=menuPdf(s,fid);if(!blob)return toast('Noch kein Gang zugeteilt.');const t=(s.picks||{})[fid],name=('Menü '+tm(t).n+' '+(f?f.n:'')).replace(/[^\wäöüÄÖÜ .-]/g,'').trim()+'.pdf',txt=(f?f.n+', ':'')+'hier dein Gang: '+tm(t).n+', Start '+tmS(s,t).start+' Uhr. Das Rezept ist im PDF.';
  const file=new File([blob],name,{type:'application/pdf'});window.__lastPdf={name,size:blob.size};
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name,text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
@@ -1620,6 +1632,7 @@ function settingsView(s,c){
  const inp='style="flex:1;min-width:200px;font:16px Inter;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)"';
  let body='';
  if(tab==='vor')body=
+  sec('Startzeit',`Alle Zeiten im Menü, in den PDFs, die Zielzeiten der Gänge und die Timer sind für einen Start um ${PLAN0} Uhr geplant und verschieben sich mit dieser Startzeit. ${s.startAt?'Aktuell: Start '+hhmm(s.startAt)+' Uhr, Menüzeiten '+(OFF(s)?(OFF(s)>0?'+':'')+OFF(s)+' Min.':'wie geplant')+'.':'Noch nicht gesetzt, es gilt '+PLAN0+' Uhr.'}`,`<div class="startbox"><label>Startzeit<input type="time" class="startt" value="${startHM(s)}"></label>${B('setstart','Übernehmen')}</div>`)+
   sec('Wer spielt heute mit?',`Tippe auf einen Namen, um ihn ein- oder auszuschalten. Mindestens vier. Wer sich mit seinem Code einloggt, ist automatisch dabei. ${FIG.length} von ${ALLFIG.length} aktiv.`,`<div class="grid">${ALLFIG.map(f=>{const on=!(s.off||{})[f.id];return B('toggleoff',(on?'✓ ':'✕ ')+f.n,f.id,on?'':'ghost')}).join('')}</div>${SHOW_ESSEN&&MODE!=='silvester'?`<p class="note">Teamgrössen bei ${FIG.length}: ${TEAMS.map(t=>t.n+' '+t.size).join(', ')}.</p>`:''}`)+
   sec('Anderen Link verwenden','Nur nötig, wenn die Handys eine andere Adresse öffnen sollen. QR-Code und Codes stehen immer ganz oben.',`<form data-f="applink" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="applinkin" type="text" inputmode="url" autocapitalize="off" autocomplete="off" value="${esc(s.applink||'')}" placeholder="${APP_URL}" aria-label="Link zur App" ${inp}><button>Speichern</button></form><p class="note">Leer lassen = Standard-Link.</p>`)+
    sec('Spiel wechseln','Jedes Spiel hat eigene Spieler, Codes, Texte und Aufnahmen.',`<a class="btnlink" href="${OTHER.href}">${esc(OTHER.label)}</a>`);
@@ -1648,8 +1661,8 @@ function settingsView(s,c){
  <div class="sbody">${body}</div></div></div>`;
 }
 function sheet(t,me,s){
- const x=SECRET[t];if(!x)return'';const mates=Object.keys(s.picks).filter(k=>s.picks[k]===t&&FIG.some(f=>f.id===k)).map(fn).join(', ');
- return`<div class="sheet"><h2>Team ${tm(t).n}</h2><div class="note">${esc(mates)} · Start ${tm(t).start} Uhr</div>
+ const x=secretOf(s,t);if(!x)return'';const mates=Object.keys(s.picks).filter(k=>s.picks[k]===t&&FIG.some(f=>f.id===k)).map(fn).join(', ');
+ return`<div class="sheet"><h2>Team ${tm(t).n}</h2><div class="note">${esc(mates)} · Start ${tmS(s,t).start} Uhr</div>
  <div><h3>Ihr kocht</h3><ul>${x.dishes.map(d=>`<li>${esc(d)}</li>`).join('')}</ul></div>
  <div><h3>Ablauf</h3><table>${x.tasks.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></div>
  ${x.rec.map(r=>`<details><summary>${esc(r.t)}</summary><div class="ing">${esc(r.i)}</div><ol>${r.s.map(z=>`<li>${esc(z)}</li>`).join('')}</ol></details>`).join('')}
@@ -1680,7 +1693,7 @@ function phoneView(s,c){
  if(pk&&c.showSheet)body=sheet(pk,me,s)+`<button class="huge" data-a="hidesheet">Zurück zum Spiel</button>`;
  const gamesBtn=me&&c.store?(c.showGames?`<button class="ghost gtop" data-a="hidegames">✕ Spiele</button>`:`<button class="ghost gtop" data-a="showgames">🎲 Spiele</button>`):'';
  if(me&&c.showGames)body=c.gameInfo?gameInfoPhone(s,me,c.gameInfo):gamesListPhone(s,me);
- return`<div class="view"><div class="bar"><b>${me?esc(fn(me)):'Der Kaminfeger'}</b>${c.store?`<span class="conn ${c.store.kind==='db'&&!window.__fbErr?'ok':'bad'}">${c.store.kind==='db'&&!window.__fbErr?'● online':'● offline'}</span>`:''}${gamesBtn}${me&&c.store?B('logout','Abmelden',null,'ghost'):''}</div>${menuBar(s,me)}<div class="stage">${body}</div>${menuBtn}</div>`;
+ return`<div class="view pv"><div class="bar"><b>${me?esc(fn(me)):'Der Kaminfeger'}</b>${c.store?`<span class="conn ${c.store.kind==='db'&&!window.__fbErr?'ok':'bad'}">${c.store.kind==='db'&&!window.__fbErr?'● online':'● offline'}</span>`:''}${gamesBtn}${me&&c.store?B('logout','Abmelden',null,'ghost'):''}</div>${menuBar(s,me)}<div class="stage">${body}</div>${menuBtn}</div>`;
 }
 const durTxt=id=>DUR[id]?'ca. '+DURN(id)+' Min.':'';
 function playedG(s,id){return!!(((s.gp||{})[id]&&Object.keys(s.gp[id]).length)||(s.glog||{})[id])}
@@ -1787,7 +1800,8 @@ async function act(c,a,v,asFig){
   case'peek':c.peek=v;c.last='';return render(c);
   case'peekback':c.peek=null;c.last='';return render(c);
   case'reset':if(!c.armed){c.armed=true;c.last='';return render(c)}c.armed=false;c.settings=false;await put({...INIT(),mpw:s.mpw||DEFPW,pitch:s.pitch,applink:s.applink||'',wz:s.wz});try{await c.store.clearLogins()}catch(e){}try{await c.store.clearVotes()}catch(e){}try{await c.store.clearAns()}catch(e){}c.last='';render(c);return toast('Alles zurückgesetzt, neue Codes vergeben');
-  case'begin':ensureCtx();sound=true;warned=false;c.spoken='';return put({...s,phase:'call'});
+  case'begin':{ensureCtx();sound=true;warned=false;c.spoken='';const hm=(c.el.querySelector('.startt')||{}).value||startHM(s);const sa=/^\d\d:\d\d/.test(hm)?startAtFrom(hm.slice(0,5)):Date.now();return put({...s,phase:'call',startAt:sa})}
+  case'setstart':{const hm=(c.el.querySelector('.panel .startt')||{}).value;if(!/^\d\d:\d\d/.test(hm||''))return toast('Bitte eine Uhrzeit wählen');const sa=startAtFrom(hm.slice(0,5));await put({...s,startAt:sa});c.last='';render(c);const o=OFF({startAt:sa});return toast('Start '+hm.slice(0,5)+' Uhr · Menüzeiten '+(o?(o>0?'+':'')+o+' Min.':'wie geplant'))}
   case'replay':{ensureCtx();sound=true;const[k,t,ak]=speech(s);c.spoken=k;c.last='';render(c);return say(t,ak)}
   case'startvote':{if(s.vote&&s.vote.open&&s.vote.c!==v)return toast('Zuerst die laufende Abstimmung abschliessen');ensureCtx();sound=true;try{await c.store.clearVotes(v)}catch(e){}const d={...(s.done||{})};delete d[v];return put({...c.store.get(),vote:{c:v,open:true,at:Date.now()},done:d})}
   case'closevote':{const d={...(s.done||{}),[v]:true};c.proxyC=null;return put({...s,vote:{c:v,open:false},done:d})}
