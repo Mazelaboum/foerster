@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202701011156">
+<head><meta name="app-version" content="202701011202">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -146,6 +146,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
 .mmphword{font-size:18px;margin-bottom:6px}.mmphword b{color:var(--beer);font-size:24px}.mmphcv{width:100%}.mmphcv canvas{width:100%;aspect-ratio:4/3;border-radius:12px;background:#fffdf6;touch-action:none;display:block}
 .plchips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center;font-size:13px;color:var(--dim);margin:2px 0 4px}.plc{min-height:28px;padding:2px 9px;font-size:12.5px;border-radius:999px;background:transparent;color:var(--dim);border:1.5px dashed var(--line);text-decoration:line-through}.plc.on{background:rgba(60,110,40,.3);color:var(--ink);border:1.5px solid #4f8a32;text-decoration:none}
 .mmround{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}.stage:has(.mmwrap){justify-content:flex-start}
+.mbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;padding:8px 12px;margin:0 0 6px;border-radius:0 0 14px 14px;background:linear-gradient(90deg,#5a1f2e,#7a2a3c);color:#fff3d6;font-size:15px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.mbar b{color:#ffd37a}.mbar.ok{background:#2f5a24}.mbcd{font-size:17px;font-weight:800}
+.mbar .gzt.mcd{position:static!important;font:800 18px Inter,sans-serif;color:#fff;font-variant-numeric:tabular-nums}.mbar .gzt.mcd.bald{color:#ffc94d}.mbar .gzt.mcd.spaet{background:#c62828;color:#fff;border-radius:6px;padding:0 6px}
 </style>
 </head>
 <body>
@@ -1538,6 +1541,9 @@ function sheet(t,me,s){
  ${x.rec.map(r=>`<details><summary>${esc(r.t)}</summary><div class="ing">${esc(r.i)}</div><ol>${r.s.map(z=>`<li>${esc(z)}</li>`).join('')}</ol></details>`).join('')}
  <p class="note">Psst: Das bleibt in eurem Team.</p></div>`;
 }
+function menuBar(s,me){const t=me&&(s.picks||{})[me];if(!t||!SECRET[t]||typeof gZiel!=='function')return'';const sv=(s.served||{})[t],dn=(s.done||{})[t],z=gZiel(s,t);
+ if(sv||dn)return`<div class="mbar ok">🍽 <b>${esc(tm(t).n)}</b> ✓ serviert${sv?' um '+hhmm(sv):''}</div>`;
+ return`<div class="mbar">🍽 Euer Gang <b>${esc(tm(t).n)}</b> · servieren bis <b>${hhmm(z)} Uhr</b><span class="mbcd">noch <span class="gzt mcd" data-z="${z}">–</span></span></div>`}
 function phoneView(s,c){
  const me=Object.keys(s.codes||{}).find(f=>s.codes[f]===c.code);let body;
  if(!me)body=`<div class="big">Dein Code</div><p class="lead">Logg dich mit dem Code ein, den dir der Förster per WhatsApp geschickt hat.</p><form data-f="code" style="display:grid;gap:12px;justify-items:center;width:100%"><input id="codein" class="codein" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Code">${c.code?'<div class="note">Dieser Code passt nicht.</div>':''}<button>Einloggen</button></form>`;
@@ -1560,7 +1566,7 @@ function phoneView(s,c){
  if(pk&&c.showSheet)body=sheet(pk,me,s)+`<button class="huge" data-a="hidesheet">Zurück zum Spiel</button>`;
  const gamesBtn=me&&c.store?(c.showGames?`<button class="ghost gtop" data-a="hidegames">✕ Spiele</button>`:`<button class="ghost gtop" data-a="showgames">🎲 Spiele</button>`):'';
  if(me&&c.showGames)body=c.gameInfo?gameInfoPhone(s,me,c.gameInfo):gamesListPhone(s,me);
- return`<div class="view"><div class="bar"><b>${me?esc(fn(me)):'Der Förster'}</b>${c.store?`<span class="conn ${c.store.kind==='db'&&!window.__fbErr?'ok':'bad'}">${c.store.kind==='db'&&!window.__fbErr?'● online':'● offline'}</span>`:''}${gamesBtn}${me&&c.store?B('logout','Abmelden',null,'ghost'):''}</div><div class="stage">${body}</div>${menuBtn}</div>`;
+ return`<div class="view"><div class="bar"><b>${me?esc(fn(me)):'Der Förster'}</b>${c.store?`<span class="conn ${c.store.kind==='db'&&!window.__fbErr?'ok':'bad'}">${c.store.kind==='db'&&!window.__fbErr?'● online':'● offline'}</span>`:''}${gamesBtn}${me&&c.store?B('logout','Abmelden',null,'ghost'):''}</div>${menuBar(s,me)}<div class="stage">${body}</div>${menuBtn}</div>`;
 }
 const durTxt=id=>DUR[id]?'ca. '+DURN(id)+' Min.':'';
 function playedG(s,id){return!!(((s.gp||{})[id]&&Object.keys(s.gp[id]).length)||(s.glog||{})[id])}
