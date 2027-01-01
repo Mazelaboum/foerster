@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202701011133">
+<head><meta name="app-version" content="202701011140">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -128,6 +128,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
 .hubsub{color:var(--dim);font-size:.75em;white-space:nowrap}
 .dlbox{margin-top:8px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.22);font-size:14px;text-align:left}.dlrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.dlstep{display:flex;align-items:center;gap:6px}.dlstep b{min-width:62px;text-align:center;font-size:16px}.dlstep button{min-width:38px;min-height:34px;padding:0 8px;font-size:18px}.dlnote{font-size:12.5px;color:var(--dim);margin-top:4px}.dlnote b{color:var(--beer)}
 .dlrule{order:9}
+.hubst .hub .htile.gang{grid-column:span 2}
+.hubst .hub .htile.gang h3{font-size:calc(26px*var(--hs))!important}
 </style>
 </head>
 <body>
@@ -816,7 +818,7 @@ const DURN=id=>{const m=DURF[id]?DURF[id](FIG.length):DUR[id];return m>10?Math.m
 const GDUR=DUR.essen/TEAMS.length;
 const DEFW=Object.fromEntries(Object.keys(DUR).map(id=>[id,id==='flasche'||id==='rad'?0:DUR[id]>=30?3:Math.max(.5,Math.round(DUR[id]/5)/2)]));if(MODE==='silvester')DEFW.essen=0;
 const durB=m=>`<span class="dur">ca. ${m} Min.</span>`;
-const WSTEPS=[0,.5,1,1.5,2,3];
+const WSTEPS=[0,.5,1,1.5,2,3,4,5];
 const wOf=(s,id)=>{if(((s&&s.nocount)||{})[id])return 0;const w=(s.wz||{})[id];return typeof w==='number'?w:(DEFW[id]??0)};
 const fmtW=w=>w?'×'+String(w).replace('.',','):'Spass';
 function detectPart(s,id,m){const ids=new Set(FIG.map(f=>f.id)),out=new Set(Object.keys(m||{}).filter(f=>ids.has(f)&&(id!=='slf'||m[f])));const pre=[];
@@ -1569,7 +1571,7 @@ function fitHub(c){try{const hub=c.el.querySelector('.stage .hub');if(!hub)retur
  const W=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),G=Math.max(6,Math.round(Math.min(W,H)*.012));H=Math.max(200,H);
  hub.style.gap=G+'px';hub.style.height=H+'px';let s=1;const set=()=>hub.style.setProperty('--hs',s.toFixed(3));
  const ovT=t=>{if(t.scrollHeight>t.clientHeight+1||t.scrollWidth>t.clientWidth+1)return true;const q=t.querySelector('h3');return!!q&&q.scrollWidth>q.clientWidth+1},ov=()=>tiles.some(ovT);
- const fit=n=>{const r=Math.ceil(N/n);hub.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;hub.style.gridTemplateRows=`repeat(${r},minmax(0,1fr))`;let lo=.5,hi=4;for(let k=0;k<9;k++){s=(lo+hi)/2;set();if(ov())hi=s;else lo=s}s=lo;set();return lo};
+ const cells=N+tiles.filter(t=>t.classList.contains('gang')).length;const fit=n=>{const r=Math.ceil(cells/n);hub.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;hub.style.gridTemplateRows=`repeat(${r},minmax(0,1fr))`;let lo=.5,hi=4;for(let k=0;k<9;k++){s=(lo+hi)/2;set();if(ov())hi=s;else lo=s}s=lo;set();return lo};
  fit(HUBCOLS);}catch(e){}}
 function fitStage(c){try{const st=c.el.querySelector('.stage');if(!st||st.querySelector('.glist,.ginfo'))return;
  const over=()=>st.scrollHeight>st.clientHeight+2||st.scrollWidth>st.clientWidth+2;if(!over())return;
