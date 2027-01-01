@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202701011455">
+<head><meta name="app-version" content="202701011504">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -515,8 +515,9 @@ const pOff=(s,tm)=>{const t=tm<480?tm+1440:tm;return OFF(s)+PUF(s)*GEND.filter(e
 const shiftT=(str,off)=>!off||typeof str!=='string'?str:str.replace(/(^|[^\d.:])([01]?\d|2[0-3]):([0-5]\d)(?![\d])/g,(m0,pre,hh,mm)=>{const o=typeof off==='object'?pOff(off,+hh*60+ +mm):off;const t=((+hh*60+ +mm+o)%1440+1440)%1440;return pre+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')});
 const deepShift=(x,off)=>!off?x:typeof x==='string'?shiftT(x,off):Array.isArray(x)?x.map(y=>deepShift(y,off)):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,deepShift(v,off)])):x;
 const PUF=s=>s&&typeof s.puf==='number'?s.puf:20;
-const tmS=(s,id)=>{const t=tm(id);return{...t,start:shiftT(t.start,s||{})}};
-const secretOf=(s,id)=>SECRET[id]?deepShift(SECRET[id],s||{}):null;
+const cOff=(s,id)=>OFF(s)+PUF(s)*Math.max(0,TEAMS.findIndex(t=>t.id===id));
+const tmS=(s,id)=>{const t=tm(id),f=SECRET[id]&&SECRET[id].tasks[0];return{...t,start:shiftT(t.start,f&&f[2]&&f[0]===t.start?cOff(s,f[2]):cOff(s,id))}};
+const secretOf=(s,id)=>{const x=SECRET[id];if(!x)return null;const own=cOff(s,id);return{...x,tasks:x.tasks.map(t=>{const o=t[2]?cOff(s,t[2]):own;return[shiftT(t[0],o),shiftT(t[1],o)]}),rec:deepShift(x.rec,own)}};
 const startHM=s=>s.startAt?hhmm(s.startAt):(()=>{const d=new Date(Date.now()+4*6e4);d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);return hhmm(d.getTime())})();
 const startAtFrom=hm=>dayAt(hm);
 
@@ -534,7 +535,7 @@ const SECRET={
    {t:'Nüsslisalat auf Randenbett',i:'200 g Nüsslisalat, 400 g Randen, 4 Eier, 50 g Baumnüsse, Kerne von 1 Granatapfel (ca. 100 g)',s:['Eier 7 Min. kochen, abschrecken, schälen.','Randen schälen, in dünne Scheiben schneiden, auf Teller legen, mit etwas Sauce beträufeln.','Nüsslisalat erst kurz vor dem Servieren anmachen, daraufsetzen, je ein halbes Ei und Nüsse dazu.','Zum Schluss die Granatapfelkerne darüberstreuen, sie leuchten schön auf dem Grün und knacken frisch.']},
    {t:'Salatsauce',i:'3 EL Essig, 1 TL Senf, 2 EL Gemüsebouillon, 6 EL Öl, Salz, Pfeffer',s:['Essig, Senf, Bouillon, Salz und Pfeffer verrühren.','Öl langsam dazugiessen und kräftig schlagen.']}]},
  haupt:{dishes:['Picanha sous-vide vom Dreibein','Selber gemachte Tagliatelle','Ofengemüse','Kräuterbutter und Rotweinjus'],
-  tasks:[['15:00','Die Picanha liegt schon im Wasserbad (56 °C)'],['15:20','Kräuterbutter und Jus machen'],['17:15','Pastateig kneten und ruhen lassen, Ofengemüse schneiden'],['19:25','Tagliatelle auswallen, schneiden, aufhängen'],['19:40','Gemüse in den Ofen, Pastawasser aufsetzen'],['20:00','Fleisch aus dem Bad, trocknen, in 3 cm dicke Steaks schneiden'],['20:15','Über starker Glut anbraten, 45–60 Sek. pro Seite'],['20:20','Tagliatelle kochen, Jus fertigstellen'],['20:25','Hauptgang servieren']],
+  tasks:[['15:00','Die Picanha liegt schon im Wasserbad (56 °C)'],['15:20','Kräuterbutter und Jus machen'],['17:15','Pastateig kneten und ruhen lassen, Ofengemüse schneiden'],['18:55','Tagliatelle auswallen, schneiden, aufhängen'],['19:10','Gemüse in den Ofen, Pastawasser aufsetzen'],['19:30','Fleisch aus dem Bad, trocknen, in 3 cm dicke Steaks schneiden'],['19:45','Über starker Glut anbraten, 45–60 Sek. pro Seite'],['19:50','Tagliatelle kochen, Jus fertigstellen'],['19:55','Hauptgang servieren']],
   rec:[
    {t:'Picanha vom Dreibein',i:'2 Stück à ca. 1,4 kg mit Fettdeckel, Salz, Pfeffer',s:['5 Std. bei 56 °C im Wasserbad.','Trocken tupfen, quer zur Faser in 3 cm dicke Steaks schneiden, Schnittflächen trocknen.','Über sehr starker Glut zuerst den Fettrand, dann 45–60 Sek. pro Seite anbraten.','Sofort mit Kräuterbutter und Jus servieren.']},
    {t:'Tagliatelle mit Salbeibutter',i:'400 g Hügis-Mehl, 4 Eier, 1 Prise Salz, 60 g Butter, 1 Bund Salbei',s:['Teig 10 Min. kneten, 45 Min. ruhen lassen. Zu trocken: 1 EL Wasser dazu.','Dünn auswallen, schneiden, über einen Besenstiel hängen.','2–3 Min. in Salzwasser kochen, in Butter mit gebratenem Salbei schwenken.']},
@@ -542,7 +543,7 @@ const SECRET={
    {t:'Kräuterbutter',i:'120 g weiche Butter, je 2 EL Petersilie und Schnittlauch, 1 TL Thymian, 1 Knoblauchzehe, 1 TL Zitronensaft, Salz, Pfeffer',s:['Butter schaumig rühren, alles andere daruntermischen.','Zur Rolle formen, 2 Std. kühl stellen, in 8 Scheiben schneiden.']},
    {t:'Rotweinjus',i:'3 Schalotten, 1 EL Butter, 1 TL Tomatenpüree, 4 dl Rotwein, 6 dl Rindsfond, 1 Zweig Thymian, 40 g kalte Butter',s:['Schalotten andünsten, Tomatenpüree mitrösten.','Mit Rotwein ablöschen, auf einen Drittel einkochen.','Fond und Thymian dazu, auf 4 dl einkochen, absieben.','Vor dem Servieren aufkochen, kalte Butter einrühren, salzen.']}]},
  dessert:{dishes:['Dessert-Komposition in drei Akten'],
-  tasks:[['16:45','Bier ausschenken, den ganzen Abend für Nachschub sorgen'],['Nach jedem Gang','Abräumen, Tisch frei machen'],['18:45','Feuer unter dem Dreibein anzünden, Wassereimer daneben'],['19:30','Nachlegen, damit um 20:15 Uhr starke Glut da ist'],['21:30','Dessert am Feuer servieren'],['Am Schluss','Feuer ganz löschen']],
+  tasks:[['16:45','Bier ausschenken, den ganzen Abend für Nachschub sorgen','apero'],['Nach jedem Gang','Abräumen, Tisch frei machen'],['18:15','Feuer unter dem Dreibein anzünden, Wassereimer daneben','haupt'],['19:00','Nachlegen, damit um 19:45 Uhr starke Glut da ist','haupt'],['21:30','Dessert am Feuer servieren'],['Am Schluss','Feuer ganz löschen']],
   rec:[
    {t:'1. Akt: Heissextraktion fein gemahlener Röstbohnen',i:'Das ist Kaffee: 8 Tassen, 1 l Wasser, 60 g Kaffee, Zucker, Kaffeerahm',s:['Um 21:15 Uhr Kaffee machen und in die Thermoskanne füllen.']},
    {t:'2. Akt: Klares Destillat heimischer Brennkunst',i:'Das ist Schnaps: 8 Gläser à 2 cl',s:['Drinnen einschenken, Flasche bleibt weg vom Feuer.']},
@@ -1096,8 +1097,8 @@ function fintoOpts(s,g){const q=fintoQ(g),w=ansOf(s,g.k+'w'),m={};FIG.forEach(f=
 const SHY={"Buchstabensalat": "Buch\xadstaben\xadsalat", "Schätzfrage": "Schätz\xadfrage", "Bierdeckel": "Bier\xaddeckel", "Kaffeerahm": "Kaffee\xadrahm", "Jasskarten": "Jass\xadkarten", "Glücksrad": "Glücks\xadrad", "Zeitgefühl": "Zeit\xadgefühl", "Flunkerei": "Flun\xadkerei", "Emoji-Filme": "Emoji-Filme", "Mehrheit": "Mehr\xadheit", "Aperitif": "Ape\xadritif", "Hauptgang": "Haupt\xadgang", "Vorspeise": "Vor\xadspeise", "Eichel": "Ei\xadchel", "Silvester": "Sil\xadves\xadter", "Kaminfeger": "Förs\xadter"};const shy=t=>t.replace(/[A-Za-zÄÖÜäöüß]{7,}/g,w=>SHY[w]||w);
 /* Zielzeit pro Gang: letzter Schritt «servieren» im Kochplan. War der Gang davor verspätet, verschiebt sie sich um diese Minuten, wie beim Sternabzug.
    Der Timer läuft bis zum Tippen auf die Zeile (serviert) oder bis bewertet wird, danach zählt er rot weiter */
-const GZIEL={apero:'16:45',vor:'18:15',haupt:'20:25',dessert:'21:30'};
-function gZiel(s,id){const base=s&&s.startAt?dayAt(PLAN0,s.startAt):dayAt(PLAN0);const[h,m]=GZIEL[id].split(':').map(Number);const[p0h,p0m]=PLAN0.split(':').map(Number);let z=base+((h*60+m)-(p0h*60+p0m))*6e4;if(h<8)z+=864e5;return z+pOff(s,h*60+m)*6e4+(tally(s,id).prev||0)*6e4}
+const GZIEL={apero:'16:45',vor:'18:15',haupt:'19:55',dessert:'21:30'};
+function gZiel(s,id){const base=s&&s.startAt?dayAt(PLAN0,s.startAt):dayAt(PLAN0);const[h,m]=GZIEL[id].split(':').map(Number);const[p0h,p0m]=PLAN0.split(':').map(Number);let z=base+((h*60+m)-(p0h*60+p0m))*6e4;if(h<8)z+=864e5;return z+cOff(s,id)*6e4+(tally(s,id).prev||0)*6e4}
 const gUhr=ms=>{const a=Math.floor(Math.abs(ms)/1000),h=Math.floor(a/3600),z=n=>String(n).padStart(2,'0');return(ms<0?'+':'')+(h?h+':'+z(Math.floor(a/60)%60):Math.floor(a/60))+':'+z(a%60)};
 const gTimer=(s,t,aus)=>{const sv=(s.served||{})[t.id];return sv?`<span class="gzt ok">✓ ${hhmm(sv)}</span>`:aus?'':`<span class="gzt" data-z="${gZiel(s,t.id)}">0:00:00</span>`};
 function gamesHub(s){
@@ -1537,11 +1538,11 @@ function masterBody(s){
   case'rank':return`<div class="big"><span class="gold">${esc(fn(rank(s)[0]))}</span> gewinnt!</div><p class="lead">So wird gewählt:</p><ol class="rank">${rank(s).map((f,i)=>`<li><b>${i+1}</b>${esc(fn(f))}</li>`).join('')}</ol>`;
   case'wahl':{const p=rank(s)[s.pturn];
    return`${p?`<div class="lead">Wahl ${s.pturn+1} von ${NP()}</div><div class="big"><span class="gold">${esc(fn(p))}</span>, wo willst du kochen?</div>`:`<div class="big">Alle haben gewählt.</div>`}
-   <div class="teams">${TEAMS.map(t=>{const m=Object.keys(s.picks).filter(k=>s.picks[k]===t.id);return`<div class="team"><h3>${t.n}</h3><span class="meta">${m.length} von ${t.size} · Start ${shiftT(t.start,s)} Uhr</span><ul>${m.map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul>${p&&free(s,t.id)>0?B('pick','Wählen',t.id):''}</div>`}).join('')}</div>`}
+   <div class="teams">${TEAMS.map(t=>{const m=Object.keys(s.picks).filter(k=>s.picks[k]===t.id);return`<div class="team"><h3>${t.n}</h3><span class="meta">${m.length} von ${t.size} · Start ${tmS(s,t.id).start} Uhr</span><ul>${m.map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul>${p&&free(s,t.id)>0?B('pick','Wählen',t.id):''}</div>`}).join('')}</div>`}
 
   case'spiele':return !s.g?hubNeu(s)?hubIntro(s):gamesHub(s):s.g.id==='essen'?essenBody(s):s.g.id==='total'?totalBody(s):gameBody(s);
   case'codes':return`<div class="big gold">Ab an die Töpfe!</div><p class="lead">Was euer Team kocht, seht ihr jetzt auf dem Handy, eingeloggt mit eurem Code.</p>
-   <div class="teams">${TEAMS.map(t=>`<div class="team"><h3>${t.n}</h3><span class="meta">Start ${shiftT(t.start,s)} Uhr</span><ul>${Object.keys(s.picks).filter(k=>s.picks[k]===t.id&&FIG.some(f=>f.id===k)).map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul></div>`).join('')}</div>`;
+   <div class="teams">${TEAMS.map(t=>`<div class="team"><h3>${t.n}</h3><span class="meta">Start ${tmS(s,t.id).start} Uhr</span><ul>${Object.keys(s.picks).filter(k=>s.picks[k]===t.id&&FIG.some(f=>f.id===k)).map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul></div>`).join('')}</div>`;
  }
  return'';
 }
