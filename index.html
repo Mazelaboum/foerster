@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202701020030">
+<head><meta name="app-version" content="202701020055">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -178,6 +178,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
 .grank{max-width:760px;margin:18px auto 6px;background:rgba(0,0,0,.25);border:1.5px solid var(--beer);border-radius:18px;padding:12px 18px}.grank h3{margin:0 0 8px;color:var(--beer);font:700 22px 'Rye',Georgia,serif;text-align:center}.grank ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}.grank li{display:grid;grid-template-columns:44px 1fr auto 96px;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;font:600 18px Inter,sans-serif;color:var(--foam)}.grank li.first{background:rgba(242,179,61,.18)}.grank .gp{font-size:22px;text-align:center}.grank .gn{text-align:left}.grank b{color:var(--beer)}.grank small{color:var(--dim);text-align:right}
 .scset{max-width:820px;margin:10px auto;display:grid;gap:10px}.scrow{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.sclbl{font:700 17px Inter,sans-serif;color:var(--beer);margin-right:6px}.scgroups{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scg{background:rgba(0,0,0,.22);border:1.5px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px;align-content:start}.scg h4{margin:0 0 4px;color:var(--beer);font:700 18px Inter,sans-serif;text-align:center}
 .scth{padding:2px 8px!important;font-size:13px!important;min-height:0!important;background:transparent!important;border:1px dashed var(--line)!important;color:var(--beer)!important;border-radius:8px!important}.scth.on{background:var(--beer)!important;color:#2a1406!important}.scform.sced{border:2px solid var(--beer);border-radius:12px;padding:8px}
+.rad .segt{font-size:13px!important}
 </style>
 </head>
 <body>
@@ -809,7 +810,7 @@ const GAMES=[
  {id:'pong',n:'Bierpong-Turnier',d:'Zufällige Zweierteams. Bei acht gibt es Halbfinals, Final und Platz 3, bei weniger Spielern ein kürzeres Turnier.'},
  {id:'croc',n:'Krokodil-Revanche',d:'Nochmals das Gebiss. Wer zuerst gebissen wird, holt die Runde.'},
  {id:'flasche',n:'Flaschen\u00addrehen',d:'Die Flasche wählt einen aus, der Förster die Aufgabe.'},
- {id:'rad',n:'Trink-Glücksrad',d:'Reihum drehen: Schluck, verteilen, anstossen oder Wasserpause.'},
+ {id:'rad',n:'Trink-Glücksrad',d:'Reihum drehen: Kaskade, Daumenkönig, Schnauz, Reimen und andere Trinkregeln.'},
  {id:'flip',n:'Bierdeckel-Flip',d:'Stapel über die Tischkante, hochschnippen, mit halber Drehung fangen. Jeder gefangene Deckel zählt.'},
  {id:'rahm',n:'Kaffeerahm-Flip',d:'Kaffeerahm-Portion flippen. Wie beim Bierdeckel-Flip: Treffer eintragen, jeder Treffer zählt.'},
  {id:'tipp',n:'Tipp-Duell',d:'10 Sekunden so oft wie möglich aufs Handy tippen. Das iPad zeigt das Rennen live. 3, 2 und 1 Punkt für die Schnellsten.'},
@@ -871,8 +872,8 @@ const SLFCLASSIC=['Tier','Beruf','Vorname','Pflanze','Marke','Essen und Trinken'
 const SLFL='ABDEFGHIKLMNOPRSTUW';
 const PONGN=['Die Schaumkronen','Die Hopfenbrüder','Die Becherbarone','Die Malz-Mafia','Die Zapfhähne','Die Ping-Pong-Panther'];
 const FTASK=['Halte einen Trinkspruch auf das Team deiner Wahl.','Erzähl die lustigste Rühmli-Geschichte, die du kennst.','Imitiere jemanden am Tisch, die anderen raten, wer es ist.','Reime zwei Zeilen über die Kürbissuppe.','Sag jedem am Tisch ein ehrliches Kompliment.','Du bestimmst die nächsten drei Lieder.','Stell eine Frage, die alle ehrlich beantworten müssen.','Erfinde einen neuen Namen für das Dessert.','Mach zehn Liegestütze oder hol die nächste Runde.','Erzähl einen Witz. Lacht keiner, gleich noch einen.','Stoss mit jedem einzeln an.','Du bist bis zum nächsten Spiel der Mundschenk.'];
-const RADX={'1 Schluck':'Du trinkst einen Schluck.','2 Schlücke':'Du trinkst zwei Schlücke.','Verteil 3 Schlücke':'Verteile drei Schlücke an die anderen, wie du willst.','Links trinkt':'Dein Nachbar links trinkt einen Schluck.','Rechts trinkt':'Dein Nachbar rechts trinkt einen Schluck.','Alle trinken':'Alle heben das Glas und trinken einen Schluck.','Trinkspruch':'Sag einen Trinkspruch, dann stossen alle an.','Wasser':'Wasserpause: Du trinkst ein Glas Wasser.','Joker':'Gib deinen Schluck an jemanden deiner Wahl weiter.','Regel erfinden':'Erfinde eine Regel bis zum nächsten Dreh, zum Beispiel: Wer flucht, trinkt.'};
-const RAD=[['1 Schluck','#8e2238'],['2 Schlücke','#c97a12'],['Verteil 3 Schlücke','#4f8a32'],['Links trinkt','#d9a02c'],['Alle trinken','#6b3a1f'],['Trinkspruch','#2f6f8f'],['Wasser','#3a8fb0'],['Joker','#7a4aa0'],['Rechts trinkt','#a35a2a'],['Regel erfinden','#5a6b2a']];
+const RADX={'Kaskade':'Alle trinken gleichzeitig. Keiner darf aufhören, bevor der links von ihm aufhört. Du startest.','Schnauz':'Bis zum nächsten Dreh hältst du beim Reden einen Finger als Schnauz unter die Nase. Vergessen? Schluck!','Daumen':'Du bist Daumenkönig: Legst du heimlich den Daumen auf den Tisch, machen es alle nach. Der Letzte trinkt.','Reimen':'Sag ein Wort. Reihum reimt jeder darauf. Wer nichts findet oder wiederholt, trinkt.','Prost!':'Alle stehen auf, rufen «Prost Förster!» und trinken einen Schluck.','Kategorie':'Nenne eine Kategorie, zum Beispiel Käsesorten. Reihum zählt jeder etwas auf. Wer stockt, trinkt.','Noch nie':'Sag «Ich habe noch nie …». Wer es schon gemacht hat, trinkt.','Spiegel':'Wähle einen Spiegel: Bis zum nächsten Dreh trinkt er jedes Mal mit, wenn du trinkst.','Dialekt':'Bis zum nächsten Dreh sprichst du nur Hochdeutsch. Jedes Mundartwort kostet einen Schluck.','Wasser':'Wasserpause: Du trinkst ein Glas Wasser. Prost auf die Leber!','Verteilen':'Verteile drei Schlücke, wie du willst.','Fragen':'Bis zum nächsten Dreh: Wer auf eine Frage von dir antwortet, trinkt. Ausser er fragt zurück.'};
+const RAD=[['Kaskade','#2f6f8f'],['Schnauz','#8e2238'],['Daumen','#c97a12'],['Reimen','#4f8a32'],['Prost!','#d9a02c'],['Kategorie','#6b3a1f'],['Noch nie','#7a4aa0'],['Spiegel','#a35a2a'],['Dialekt','#5a6b2a'],['Wasser','#3a8fb0'],['Verteilen','#b0453a'],['Fragen','#4a5aa0']];
 const wrapT=t=>{if(t.length<=11)return[t];const w=t.split(' ');let best=[t],bd=99;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.abs(a.length-b.length);if(d<bd){bd=d;best=[a,b]}}return best};
 const WINAT=k=>+(String(k).replace(/\D/g,''))||0;
 const ansOf=(s,k)=>(s.ans||{})[k]||{};
