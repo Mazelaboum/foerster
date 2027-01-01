@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202701011430">
+<head><meta name="app-version" content="202701011455">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -170,6 +170,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
 .shead button.tohub,.bar button.tohub{background:var(--beer)!important;color:#2a1406!important;border-color:var(--beer)!important;font-weight:800}
 .view.pv>.bar{position:sticky;top:0;z-index:60;background:#140a07!important;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .startbox{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0}.startbox label{display:flex;gap:10px;align-items:center;font:700 20px Inter,sans-serif;color:var(--beer)}.startbox input{font:700 26px Inter,sans-serif;padding:6px 12px;border-radius:12px;border:2px solid var(--beer);background:var(--panel);color:var(--foam)}.startbox .note{max-width:420px}
+.startbox .lbl2{font:700 15px Inter,sans-serif;color:var(--foam)}
 </style>
 </head>
 <body>
@@ -467,13 +468,16 @@ const TEAMS=[
  {id:'dessert',n:'Dessert',size:1,start:'16:45'}];
 const tm=id=>TEAMS.find(t=>t.id===id)||{n:'?',start:''};
 /* Startzeit: Alle Zeiten im Menü sind auf einen Start um 15:00 Uhr geplant und verschieben sich mit der eingegebenen Startzeit */
-const PLAN0='15:00';
+const PLAN0='15:15';/* Aperitif ist 1,5 Stunden nach dem Start parat (Ziel 16:45) */
 const dayAt=(hm,base)=>{const[a,b]=hm.split(':').map(Number),d=base?new Date(base):new Date();if(!base&&d.getHours()<8)d.setDate(d.getDate()-1);d.setHours(a,b,0,0);return d.getTime()};
 const OFF=s=>s&&s.startAt?Math.round((s.startAt-dayAt(PLAN0,s.startAt))/6e4):0;
-const shiftT=(str,off)=>!off||typeof str!=='string'?str:str.replace(/(^|[^\d.:])([01]?\d|2[0-3]):([0-5]\d)(?![\d])/g,(m0,pre,hh,mm)=>{const t=((+hh*60+ +mm+off)%1440+1440)%1440;return pre+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')});
-const deepShift=(x,off)=>typeof x==='string'?shiftT(x,off):Array.isArray(x)?x.map(y=>deepShift(y,off)):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,deepShift(v,off)])):x;
-const tmS=(s,id)=>{const t=tm(id);return{...t,start:shiftT(t.start,OFF(s))}};
-const secretOf=(s,id)=>SECRET[id]?deepShift(SECRET[id],OFF(s)):null;
+const GEND=['16:45','19:05','20:25','21:30'].map(x=>{const[a,b]=x.split(':').map(Number);return a*60+b});
+const pOff=(s,tm)=>{const t=tm<480?tm+1440:tm;return OFF(s)+PUF(s)*GEND.filter(e=>e<t).length};
+const shiftT=(str,off)=>!off||typeof str!=='string'?str:str.replace(/(^|[^\d.:])([01]?\d|2[0-3]):([0-5]\d)(?![\d])/g,(m0,pre,hh,mm)=>{const o=typeof off==='object'?pOff(off,+hh*60+ +mm):off;const t=((+hh*60+ +mm+o)%1440+1440)%1440;return pre+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')});
+const deepShift=(x,off)=>!off?x:typeof x==='string'?shiftT(x,off):Array.isArray(x)?x.map(y=>deepShift(y,off)):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,deepShift(v,off)])):x;
+const PUF=s=>s&&typeof s.puf==='number'?s.puf:20;
+const tmS=(s,id)=>{const t=tm(id);return{...t,start:shiftT(t.start,s||{})}};
+const secretOf=(s,id)=>SECRET[id]?deepShift(SECRET[id],s||{}):null;
 const startHM=s=>s.startAt?hhmm(s.startAt):(()=>{const d=new Date(Date.now()+4*6e4);d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);return hhmm(d.getTime())})();
 const startAtFrom=hm=>dayAt(hm);
 
@@ -1046,7 +1050,7 @@ const SHY={"Buchstabensalat": "Buch\xadstaben\xadsalat", "Schätzfrage": "Schät
 /* Zielzeit pro Gang: letzter Schritt «servieren» im Kochplan. War der Gang davor verspätet, verschiebt sie sich um diese Minuten, wie beim Sternabzug.
    Der Timer läuft bis zum Tippen auf die Zeile (serviert) oder bis bewertet wird, danach zählt er rot weiter */
 const GZIEL={apero:'16:45',vor:'18:15',haupt:'20:25',dessert:'21:30'};
-function gZiel(s,id){const base=s&&s.startAt?dayAt(PLAN0,s.startAt):dayAt(PLAN0);const[h,m]=GZIEL[id].split(':').map(Number);let z=base+((h*60+m)-15*60)*6e4;if(h<8)z+=864e5;return z+OFF(s)*6e4+(tally(s,id).prev||0)*6e4}
+function gZiel(s,id){const base=s&&s.startAt?dayAt(PLAN0,s.startAt):dayAt(PLAN0);const[h,m]=GZIEL[id].split(':').map(Number);const[p0h,p0m]=PLAN0.split(':').map(Number);let z=base+((h*60+m)-(p0h*60+p0m))*6e4;if(h<8)z+=864e5;return z+pOff(s,h*60+m)*6e4+(tally(s,id).prev||0)*6e4}
 const gUhr=ms=>{const a=Math.floor(Math.abs(ms)/1000),h=Math.floor(a/3600),z=n=>String(n).padStart(2,'0');return(ms<0?'+':'')+(h?h+':'+z(Math.floor(a/60)%60):Math.floor(a/60))+':'+z(a%60)};
 const gTimer=(s,t,aus)=>{const sv=(s.served||{})[t.id];return sv?`<span class="gzt ok">✓ ${hhmm(sv)}</span>`:aus?'':`<span class="gzt" data-z="${gZiel(s,t.id)}">0:00:00</span>`};
 function gamesHub(s){
@@ -1468,7 +1472,7 @@ const chips=(s,mode)=>`<div class="chips">${FIG.map((f,i)=>{let c='chip';if(mode
 
 function masterBody(s){
  switch(s.phase){
-  case'start':return`<svg class="hero" viewBox="0 0 460 230" aria-hidden="true">${heroSVG()}</svg><div class="big gold">Der Förster 2027</div><p class="lead">Alles bereit? Stellt den Ton laut. Sobald du tippst, meldet sich der Förster.</p><div class="startbox"><label>Startzeit<input type="time" class="startt" value="${startHM(s)}"></label><span class="note">Alle Zeiten im Menü, die Zielzeiten und Timer richten sich danach. Geplant war ${PLAN0} Uhr.</span></div>${B('begin','Spiel beginnen','','huge')}${qrBox(appUrl(s),'Zum Mitspielen QR-Code scannen und mit dem eigenen Code einloggen.')}<div class="chips">${FIG.map(f=>`<span class="chip${(s.logged||{})[f.id]?' on':''}">${(s.logged||{})[f.id]?'✓ ':''}${esc(f.n)}</span>`).join('')}</div><p class="note">Grün = mit dem Code eingeloggt und anwesend.</p>`;
+  case'start':return`<svg class="hero" viewBox="0 0 460 230" aria-hidden="true">${heroSVG()}</svg><div class="big gold">Der Förster 2027</div><p class="lead">Alles bereit? Stellt den Ton laut. Sobald du tippst, meldet sich der Förster.</p><div class="startbox"><label>Startzeit<input type="time" class="startt" value="${startHM(s)}"></label><span class="note">Alle Zeiten im Menü, die Zielzeiten und Timer richten sich danach. Der Aperitif ist 1,5 Stunden nach dem Start parat.</span></div>${B('begin','Spiel beginnen','','huge')}${qrBox(appUrl(s),'Zum Mitspielen QR-Code scannen und mit dem eigenen Code einloggen.')}<div class="chips">${FIG.map(f=>`<span class="chip${(s.logged||{})[f.id]?' on':''}">${(s.logged||{})[f.id]?'✓ ':''}${esc(f.n)}</span>`).join('')}</div><p class="note">Grün = mit dem Code eingeloggt und anwesend.</p>`;
   case'call':{const L=s.logged||{},n=FIG.filter(f=>L[f.id]).length;
    return`<div class="call">${CALL}</div>
    <div class="linkbox">${hasUrl(s)?`<div class="qr" data-qr="${esc(appUrl(s))}"></div>`:''}<div><div class="note">${hasUrl(s)?'QR-Code mit der Handykamera scannen und mit dem Code auf eurer Karte einloggen.':'Auf dem Handy öffnen und mit dem Code auf eurer Karte einloggen:'}</div><div class="applink${hasUrl(s)?' small':''}">${esc(appUrl(s).replace(/^https?:\/\//,''))}</div>${hasUrl(s)?'':'<div class="note">Platzhalter: Der richtige Link wird bei der Veröffentlichung eingetragen.</div>'}</div></div>
@@ -1486,11 +1490,11 @@ function masterBody(s){
   case'rank':return`<div class="big"><span class="gold">${esc(fn(rank(s)[0]))}</span> gewinnt!</div><p class="lead">So wird gewählt:</p><ol class="rank">${rank(s).map((f,i)=>`<li><b>${i+1}</b>${esc(fn(f))}</li>`).join('')}</ol>`;
   case'wahl':{const p=rank(s)[s.pturn];
    return`${p?`<div class="lead">Wahl ${s.pturn+1} von ${NP()}</div><div class="big"><span class="gold">${esc(fn(p))}</span>, wo willst du kochen?</div>`:`<div class="big">Alle haben gewählt.</div>`}
-   <div class="teams">${TEAMS.map(t=>{const m=Object.keys(s.picks).filter(k=>s.picks[k]===t.id);return`<div class="team"><h3>${t.n}</h3><span class="meta">${m.length} von ${t.size} · Start ${shiftT(t.start,OFF(s))} Uhr</span><ul>${m.map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul>${p&&free(s,t.id)>0?B('pick','Wählen',t.id):''}</div>`}).join('')}</div>`}
+   <div class="teams">${TEAMS.map(t=>{const m=Object.keys(s.picks).filter(k=>s.picks[k]===t.id);return`<div class="team"><h3>${t.n}</h3><span class="meta">${m.length} von ${t.size} · Start ${shiftT(t.start,s)} Uhr</span><ul>${m.map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul>${p&&free(s,t.id)>0?B('pick','Wählen',t.id):''}</div>`}).join('')}</div>`}
 
   case'spiele':return !s.g?hubNeu(s)?hubIntro(s):gamesHub(s):s.g.id==='essen'?essenBody(s):s.g.id==='total'?totalBody(s):gameBody(s);
   case'codes':return`<div class="big gold">Ab an die Töpfe!</div><p class="lead">Was euer Team kocht, seht ihr jetzt auf dem Handy, eingeloggt mit eurem Code.</p>
-   <div class="teams">${TEAMS.map(t=>`<div class="team"><h3>${t.n}</h3><span class="meta">Start ${shiftT(t.start,OFF(s))} Uhr</span><ul>${Object.keys(s.picks).filter(k=>s.picks[k]===t.id&&FIG.some(f=>f.id===k)).map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul></div>`).join('')}</div>`;
+   <div class="teams">${TEAMS.map(t=>`<div class="team"><h3>${t.n}</h3><span class="meta">Start ${shiftT(t.start,s)} Uhr</span><ul>${Object.keys(s.picks).filter(k=>s.picks[k]===t.id&&FIG.some(f=>f.id===k)).map(x=>`<li>${esc(fn(x))}</li>`).join('')}</ul></div>`).join('')}</div>`;
  }
  return'';
 }
@@ -1561,7 +1565,7 @@ function makePdf(blocks,title,o){o=o||{};const W=595,H=842,M=56,TOP=H-178,BOT=70
 const PDFJOKE=['Der Förster sieht alles. Auch angebrannte Saucen.','Wer das Rezept verrät, wäscht ab. Alles.','Salz ist kein Gewürz, sondern eine Lebenseinstellung.','Zu spät servieren kostet Sterne. Der Förster zählt mit.','Probieren ist erlaubt. Aufessen vor dem Servieren nicht.','Im Zweifel: mehr Butter.','Ein Koch ohne Schürze ist wie ein Förster ohne Hut.'];
 window.__pdfT=()=>({menuPdf,FIG,TEAMS});function menuPdf(s,fid){const t=(s.picks||{})[fid],x=secretOf(s,t);if(!x)return null;const mates=Object.keys(s.picks).filter(k=>k!==fid&&s.picks[k]===t&&FIG.some(f=>f.id===k)).map(fn).join(', ');
  const gi=TEAMS.findIndex(q=>q.id===t),hs=[...fid].reduce((a,ch)=>a+ch.charCodeAt(0),0);
- const B=[{hero:1,n:String(gi+1),t:tm(t).n,sub:'Für '+fn(fid)+(mates?' · zusammen mit '+mates:'')+' · servieren ab '+tmS(s,t).start+' Uhr'},{box:1,t:'Auftrag vom Förster: Kocht diesen Gang so, dass alle nach mehr verlangen. Bewertet wird mit Sternen, gleich nach dem Servieren am Handy.',gap:6},{h:1,t:'Das kocht ihr'}];
+ const B=[{hero:1,n:String(gi+1),t:tm(t).n,sub:'Für '+fn(fid)+(mates?' · zusammen mit '+mates:'')+' · Start '+tmS(s,t).start+' Uhr · parat um '+hhmm(gZiel(s,t))+' Uhr'},{box:1,t:'Auftrag vom Förster: Kocht diesen Gang so, dass alle nach mehr verlangen. Bewertet wird mit Sternen, gleich nach dem Servieren am Handy.',gap:6},{h:1,t:'Das kocht ihr'}];
  x.dishes.forEach(d=>B.push({t:d,li:1,s:12,b:true}));B.push({h:1,t:'Euer Fahrplan'});x.tasks.forEach(([a,b])=>B.push({t:a+'  ·  '+b,li:1}));
  x.rec.forEach(r=>{B.push({h:1,t:r.t,gap:20});B.push({t:'Zutaten',b:true,s:11,gap:2});B.push({t:r.i});B.push({t:'Zubereitung',b:true,s:11,gap:8});r.s.forEach((z,i)=>B.push({t:(i+1)+'. '+z,i:6,gap:2}))});
  B.push({box:1,t:'Psst! Das bleibt in eurem Team. '+PDFJOKE[hs%PDFJOKE.length],gap:22});
@@ -1585,7 +1589,7 @@ function settingsView(s,c){
  const inp='style="flex:1;min-width:200px;font:16px Inter;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)"';
  let body='';
  if(tab==='vor')body=
-  sec('Startzeit',`Alle Zeiten im Menü, in den PDFs, die Zielzeiten der Gänge und die Timer sind für einen Start um ${PLAN0} Uhr geplant und verschieben sich mit dieser Startzeit. ${s.startAt?'Aktuell: Start '+hhmm(s.startAt)+' Uhr, Menüzeiten '+(OFF(s)?(OFF(s)>0?'+':'')+OFF(s)+' Min.':'wie geplant')+'.':'Noch nicht gesetzt, es gilt '+PLAN0+' Uhr.'}`,`<div class="startbox"><label>Startzeit<input type="time" class="startt" value="${startHM(s)}"></label>${B('setstart','Übernehmen')}</div>`)+
+  sec('Startzeit',`Alle Zeiten im Menü, in den PDFs, die Zielzeiten der Gänge und die Timer richten sich nach dieser Startzeit: 1,5 Stunden danach ist der Aperitif parat. Dazu kommt nach jedem Gang ein Puffer (jetzt ${PUF(s)} Min.): Zielzeiten ${TEAMS.map(t=>t.n+' '+hhmm(gZiel({...s,delay:{}},t.id))).join(', ')}. ${s.startAt?'Aktuell: Start '+hhmm(s.startAt)+' Uhr, Menüzeiten '+(OFF(s)?(OFF(s)>0?'+':'')+OFF(s)+' Min.':'wie geplant')+'.':'Noch nicht gesetzt, es gilt '+PLAN0+' Uhr.'}`,`<div class="startbox"><label>Startzeit<input type="time" class="startt" value="${startHM(s)}"></label>${B('setstart','Übernehmen')}</div><div class="startbox"><span class="lbl2">Puffer nach jedem Gang</span>${[0,10,15,20,30].map(n=>B('setpuf',n+' Min.',String(n),PUF(s)===n?'':'ghost')).join('')}</div>`)+
   sec('Wer spielt heute mit?',`Tippe auf einen Namen, um ihn ein- oder auszuschalten. Mindestens vier. Wer sich mit seinem Code einloggt, ist automatisch dabei. ${FIG.length} von ${ALLFIG.length} aktiv.`,`<div class="grid">${ALLFIG.map(f=>{const on=!(s.off||{})[f.id];return B('toggleoff',(on?'✓ ':'✕ ')+f.n,f.id,on?'':'ghost')}).join('')}</div>${SHOW_ESSEN&&MODE!=='silvester'?`<p class="note">Teamgrössen bei ${FIG.length}: ${TEAMS.map(t=>t.n+' '+t.size).join(', ')}.</p>`:''}`)+
   sec('Anderen Link verwenden','Nur nötig, wenn die Handys eine andere Adresse öffnen sollen. QR-Code und Codes stehen immer ganz oben.',`<form data-f="applink" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="applinkin" type="text" inputmode="url" autocapitalize="off" autocomplete="off" value="${esc(s.applink||'')}" placeholder="${APP_URL}" aria-label="Link zur App" ${inp}><button>Speichern</button></form><p class="note">Leer lassen = Standard-Link.</p>`)+
    sec('Spiel wechseln','Jedes Spiel hat eigene Spieler, Codes, Texte und Aufnahmen.',`<a class="btnlink" href="${OTHER.href}">${esc(OTHER.label)}</a>`);
@@ -1754,6 +1758,7 @@ async function act(c,a,v,asFig){
   case'peekback':c.peek=null;c.last='';return render(c);
   case'reset':if(!c.armed){c.armed=true;c.last='';return render(c)}c.armed=false;c.settings=false;await put({...INIT(),mpw:s.mpw||DEFPW,pitch:s.pitch,applink:s.applink||'',wz:s.wz});try{await c.store.clearLogins()}catch(e){}try{await c.store.clearVotes()}catch(e){}try{await c.store.clearAns()}catch(e){}c.last='';render(c);return toast('Alles zurückgesetzt, neue Codes vergeben');
   case'begin':{ensureCtx();sound=true;warned=false;c.spoken='';const hm=(c.el.querySelector('.startt')||{}).value||startHM(s);const sa=/^\d\d:\d\d/.test(hm)?startAtFrom(hm.slice(0,5)):Date.now();return put({...s,phase:'call',startAt:sa})}
+  case'setpuf':{await put({...s,puf:+v});c.last='';render(c);return toast('Puffer '+v+' Min. nach jedem Gang')}
   case'setstart':{const hm=(c.el.querySelector('.panel .startt')||{}).value;if(!/^\d\d:\d\d/.test(hm||''))return toast('Bitte eine Uhrzeit wählen');const sa=startAtFrom(hm.slice(0,5));await put({...s,startAt:sa});c.last='';render(c);const o=OFF({startAt:sa});return toast('Start '+hm.slice(0,5)+' Uhr · Menüzeiten '+(o?(o>0?'+':'')+o+' Min.':'wie geplant'))}
   case'replay':{ensureCtx();sound=true;const[k,t,ak]=speech(s);c.spoken=k;c.last='';render(c);return say(t,ak)}
   case'startvote':{if(s.vote&&s.vote.open&&s.vote.c!==v)return toast('Zuerst die laufende Abstimmung abschliessen');ensureCtx();sound=true;try{await c.store.clearVotes(v)}catch(e){}const d={...(s.done||{})};delete d[v];return put({...c.store.get(),vote:{c:v,open:true,at:Date.now()},done:d})}
