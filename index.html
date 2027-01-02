@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de">
-<head><meta name="app-version" content="202701020104">
+<head><meta name="app-version" content="202701020137">
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#170c0a">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -179,6 +179,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--foam);outline-o
 .scset{max-width:820px;margin:10px auto;display:grid;gap:10px}.scrow{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}.sclbl{font:700 17px Inter,sans-serif;color:var(--beer);margin-right:6px}.scgroups{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scg{background:rgba(0,0,0,.22);border:1.5px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px;align-content:start}.scg h4{margin:0 0 4px;color:var(--beer);font:700 18px Inter,sans-serif;text-align:center}
 .scth{padding:2px 8px!important;font-size:13px!important;min-height:0!important;background:transparent!important;border:1px dashed var(--line)!important;color:var(--beer)!important;border-radius:8px!important}.scth.on{background:var(--beer)!important;color:#2a1406!important}.scform.sced{border:2px solid var(--beer);border-radius:12px;padding:8px}
 .rad .segt{font-size:14px!important;font-weight:800}
+.pongset{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:900px;margin:10px auto}
 </style>
 </head>
 <body>
@@ -1019,7 +1020,7 @@ function slfScore(s,g){const a=ansOf(s,g.k),L=norm(g.letter),st=g.strike||{};con
  g.cats.forEach((_,i)=>{const v=FIG.map(f=>{const t=norm(((a[f.id]||{}).a||[])[i]);return{f:f.id,t,ok:!!t&&t.startsWith(L)&&st[f.id+'|'+i]!==1}});
   v.forEach(x=>{let p=0,near=false;const m=st[x.f+'|'+i];if(m===2)p=5;else if(x.ok){const same=v.filter(y=>y!==x&&y.ok&&slfSame(x.t,y.t));p=same.length?5:10;near=same.some(y=>y.t!==x.t)}res[x.f].pts[i]=p;res[x.f].near[i]=near;res[x.f].tot+=p})});return res}
 // Bierpong
-const pongNew=()=>{const p=shuffle(FIG.map(f=>f.id)),n=shuffle(PONGN),nt=Math.floor(p.length/2),teams=[...Array(nt)].map((_,i)=>({n:n[i],p:[p[2*i],p[2*i+1]]}));if(p.length%2)teams[nt-1].p.push(p[p.length-1]);return{id:'pong',k:'po'+Date.now(),teams,w:{}}};
+const pongNew=(ids)=>{const p=shuffle(ids&&ids.length?ids:FIG.map(f=>f.id)),n=shuffle(PONGN),nt=Math.floor(p.length/2),teams=[...Array(nt)].map((_,i)=>({n:n[i],p:[p[2*i],p[2*i+1]]}));if(p.length%2)teams[nt-1].p.push(p[p.length-1]);return{id:'pong',k:'po'+Date.now(),teams,w:{}}};
 function pongMatches(g){const w=g.w||{},nt=g.teams.length;
  if(nt===2)return[{id:'f',n:'Final',t:[0,1]}];
  if(nt===3){const lo=w.h1==null?null:[1,2].find(x=>x!==w.h1);return[{id:'h1',n:'Halbfinal · Freilos für '+g.teams[0].n,t:[1,2]},{id:'f',n:'Final',t:[0,w.h1??null]}].concat(lo!=null?[]:[])}
@@ -1130,11 +1131,13 @@ function gameBody(s){
    else{const sc=slfScore(s,g),st=g.strike||{};b=`<div class="lead">Buchstabe <b class="gold">${esc(g.letter)}</b> · Antwort antippen: einmal = streichen (0), zweimal = als doppelt zählen (5), dreimal = zurück. ≈ heisst fast gleich, das zählt automatisch als doppelt</div><div class="slft"><table><tr><th></th>${g.cats.map(c=>`<th>${esc(c)}</th>`).join('')}<th>Total</th></tr>${FIG.map(f=>`<tr><td><b>${esc(f.n)}</b></td>${g.cats.map((_,i)=>{const t=((a[f.id]||{}).a||[])[i]||'';return`<td class="${st[f.id+'|'+i]===1?'struck':st[f.id+'|'+i]===2?'sdbl':''}${sc[f.id].near[i]?' snear':''}" data-a="slfx" data-v="${f.id}|${i}" title="Tippen: streichen › doppelt › zurück">${esc(t)}${sc[f.id].near[i]?' <i title="fast gleich wie eine andere Antwort">≈</i>':''}${st[f.id+'|'+i]===2?' <i>×2</i>':''}<small>${sc[f.id].pts[i]}</small></td>`}).join('')}<td><b>${sc[f.id].tot}</b></td></tr>`).join('')}</table></div>
     ${(()=>{const T=g.tot||{},tr=FIG.filter(f=>T[f.id]!=null).sort((x,y)=>T[y.id]-T[x.id]);return g.booked&&tr.length?`<div class="lead">Punkte nach ${g.rd||1} von ${SLFR} Runden: ${tr.map(f=>`<b>${esc(f.n)}</b> ${T[f.id]}`).join(' · ')}</div>`:''})()}<div class="row2">${(g.rd||1)<SLFR?(g.booked?'<span class="note">Punkte verbucht.</span>':B('slfbook','Punkte verbuchen',null,'ghost'))+B('slfgo',(g.booked?'':'Punkte verbuchen und ')+'Runde '+((g.rd||1)+1)+' von '+SLFR+' starten','','huge'):(g.booked?`<div class="big gold">Alle ${SLFR} Runden gespielt!</div>`+B('slfgo','Neue Serie starten','new','ghost'):B('slfbook','Punkte der letzten Runde verbuchen','','huge'))}</div>`}
    break}
-  case'pong':{if(!g.k){b=`<p class="lead">${esc(GINTRO.pong)}</p>${B('pongnew','Teams auslosen','','huge')}`;break}
+  case'pong':{if(!g.k){if(!g.teams){b=`<p class="lead">${esc(GINTRO.pong)}</p>${B('pongnew','Teams auslosen','','huge')}`;break}
+   b=`<p class="lead">Teams prüfen: Tippe auf zwei Spieler, um sie zu tauschen.</p><div class="pongset">${g.teams.map((t,i)=>`<div class="scg"><h4>${esc(t.n)}</h4>${t.p.map(f=>B('pongsel',fn(f),f,g.sel===f?'':'ghost')).join('')}</div>`).join('')}</div>${g.sel?`<p class="note">${esc(fn(g.sel))} ausgewählt. Jetzt den Tauschpartner antippen.</p>`:''}<div class="row2">${B('pongstart','Turnier mit diesen Teams starten','','huge')}${B('pongnew','🎲 Neu auslosen',null,'ghost')}</div>`;break}
    const M=pongMatches(g),w=g.w||{},res=pongResult(g);
    const team=i=>i==null?'<span class="note">offen</span>':`<b>${esc(g.teams[i].n)}</b><small>${esc(g.teams[i].p.map(fn).join(' & '))}</small>`;
-   b=`<div class="bracket">${M.map(m=>`<div class="match"><h4>${m.n}</h4>${m.t.map(i=>i==null?`<div class="pbtn off">${team(null)}</div>`:`<button class="pbtn${w[m.id]===i?' win':''}" data-a="pwin" data-v="${m.id}|${i}"${g.booked?' disabled':''}>${team(i)}</button>`).join('<span class="vs">gegen</span>')}</div>`).join('')}</div>
-   ${res?`<div class="row2"><span class="lead">Champions: <b class="gold">${esc(g.teams[res[0]].n)}</b></span>${g.booked?'<span class="note">Punkte verbucht: Sieger je 3, Finalisten je 2, Dritte je 1.</span>':B('pongbook','Punkte verbuchen')}${B('pongnew','Neues Turnier',null,'ghost')}</div>`:'<p class="note">Tipp auf das Team, das gewonnen hat.</p>'}`;break}
+   const tset=g.tedit?`<div class="pongedit"><p class="lead">Teams anpassen: Tippe auf zwei Spieler, um sie zu tauschen. Resultate bleiben beim Team.</p><div class="pongset">${g.teams.map(t=>`<div class="scg"><h4>${esc(t.n)}</h4>${t.p.map(f=>B('pongsel',fn(f),f,g.sel===f?'':'ghost')).join('')}</div>`).join('')}</div>${g.sel?`<p class="note">${esc(fn(g.sel))} ausgewählt. Jetzt den Tauschpartner antippen.</p>`:''}<div class="row2">${B('pongedit','Fertig mit Anpassen','','huge')}</div></div>`:'';
+   b=tset+`<div class="bracket">${M.map(m=>`<div class="match"><h4>${m.n}</h4>${m.t.map(i=>i==null?`<div class="pbtn off">${team(null)}</div>`:`<button class="pbtn${w[m.id]===i?' win':''}" data-a="pwin" data-v="${m.id}|${i}"${g.booked?' disabled':''}>${team(i)}</button>`).join('<span class="vs">gegen</span>')}</div>`).join('')}</div>
+   ${res?`<div class="row2"><span class="lead">Champions: <b class="gold">${esc(g.teams[res[0]].n)}</b></span>${g.booked?'<span class="note">Punkte verbucht: Sieger je 3, Finalisten je 2, Dritte je 1.</span>':B('pongbook','Punkte verbuchen')}${B('pongnew','Neues Turnier',null,'ghost')}</div>`:'<p class="note">Tipp auf das Team, das gewonnen hat.</p>'}${!g.booked&&!g.tedit?`<div class="row2">${B('pongedit','✎ Teams anpassen',null,'ghost')}</div>`:''}`;break}
   case'croc':{if(!g.k){b=`<p class="lead">${esc(GINTRO.croc)}</p>${B('crocgo','Revanche starten','','huge')}`;break}
    if(g.done){const r=[...g.out].reverse();b=`<div class="big"><span class="gold">${esc(fn(r[0]))}</span> gewinnt die Revanche!</div><p class="lead">${esc(fn(g.out[0]))} wurde zuerst gebissen und holt die nächste Runde.</p><ol class="rank">${r.map((f,i)=>`<li><b>${i+1}</b>${esc(fn(f))}</li>`).join('')}</ol><div class="row2">${g.booked?'<span class="note">Punkte verbucht.</span>':B('crocbook','Punkte verbuchen: 3, 2, 1')}${B('crocgo','Nochmals',null,'ghost')}</div>`;break}
    const p=g.alive[g.turn];
@@ -1861,7 +1864,10 @@ async function act(c,a,v,asFig){
   case'slfstop':return setG({...G,open:false});
   case'slfx':{if(!G||G.booked)return;const st={...(G.strike||{})};const cur=st[v]||0;if(cur===0)st[v]=1;else if(cur===1)st[v]=2;else delete st[v];return setG({...G,strike:st})}
   case'slfbook':{if(!G||G.booked)return;const r=slfBook(s,G),tot={...(G.tot||{})};Object.keys(r.pm).forEach(f=>tot[f]=(tot[f]||0)+r.pm[f]);return put({...r.s,g:{...G,booked:true,tot}})}
-  case'pongnew':return setG(pongNew());
+  case'pongnew':{const ids=FIG.map(f=>f.id).filter(id=>partOf(s,'pong').has(id));if(ids.length<4)return toast('Mindestens vier Spieler auswählen.');const d=pongNew(ids);return setG({id:'pong',teams:d.teams,sel:null})}
+  case'pongsel':{if(!G||G.id!=='pong'||!G.teams||(G.k&&(!G.tedit||G.booked)))return;if(!G.sel||G.sel===v)return setG({...G,sel:G.sel===v?null:v});const a=G.sel,b2=v,teams=G.teams.map(t=>({...t,p:t.p.map(x=>x===a?b2:x===b2?a:x)}));return setG({...G,teams,sel:null})}
+  case'pongedit':{if(!G||G.id!=='pong'||!G.k)return;if(G.booked)return toast('Punkte sind schon verbucht.');return setG({...G,tedit:!G.tedit,sel:null})}
+  case'pongstart':{if(!G||G.id!=='pong'||G.k||!G.teams)return;return setG({id:'pong',k:'po'+Date.now(),teams:G.teams,w:{}})}
   case'pwin':{if(!G||G.booked)return;const[m,i]=v.split('|');const w={...(G.w||{}),[m]:+i};if(m==='h1'||m==='h2'){delete w.f;delete w.p3}return setG({...G,w})}
   case'pongbook':{const r=G&&pongResult(G);if(!r||G.booked)return;const pm={};[3,2,1].forEach((p,i)=>{if(r[i]!=null)G.teams[r[i]].p.forEach(f=>pm[f]=p)});return put({...glog(addGP(s,'pong',pm),'pong','Zuletzt gewonnen: '+G.teams[r[0]].n+' ('+G.teams[r[0]].p.map(fn).join(' & ')+')'),g:{...G,booked:true}})}
   case'crocgo':ensureCtx();sound=true;return setG(crocNew());
